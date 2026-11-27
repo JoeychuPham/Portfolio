@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JoeyChu — Bao Chau · Digital Media Portfolio</title>
+  <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+<div class="frame">
+
+  <header class="nav">
+    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <nav class="nav__links" id="navLinks">
+      <a href="about.html" data-nav="about">About</a>
+      <a href="work.html" data-nav="work">Work</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="drop" id="drop">
+      <div class="drop__top">
+        <span>© 2025 JoeyChu — Bao Chau</span>
+        <span class="drop__hint">Digital Media · RMIT University</span>
+        <a href="contact.html">Say hi.</a>
+      </div>
+
+      <!-- Keywords: they fall from the top on every page load. Edit freely. -->
+      <div class="drop__pills">
+        <a class="pill bg-green" href="illustration.html">Illustration</a>
+        <a class="pill bg-red" href="animation.html">Animation</a>
+        <a class="pill bg-blue" href="interactive.html">Interactive</a>
+        <a class="pill bg-yellow" href="mixed-media.html">Mixed Media</a>
+        <a class="pill bg-sky" href="photography.html">Photography</a>
+        <a class="pill" href="about.html">About me</a>
+        <span class="pill">Storytelling</span>
+        <span class="pill">Character Design</span>
+        <span class="pill">2D Animation</span>
+        <span class="pill">Digital Art</span>
+        <span class="pill">Watercolor</span>
+        <span class="pill">Line Art</span>
+        <span class="pill">Atmosphere</span>
+        <span class="pill">Blender</span>
+        <span class="pill">Figma</span>
+        <a class="pill bg-pink" href="contact.html">Contact</a>
+      </div>
+
+      <h1 class="drop__word" aria-label="Portfolio"><span class="ch">p</span><span class="ch">o</span><span class="ch">r</span><span class="ch">t</span><span class="ch">f</span><span class="ch ch--face">o</span><span class="ch">l</span><span class="ch">i</span><span class="ch">o</span><span class="baseline-mark"></span></h1>
+      <span class="face" aria-hidden="true"><b></b><b></b></span>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
+    <span class="foot__line"></span>
+    <span>2025</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="win win--red modal__win" role="dialog" aria-modal="true">
+    <div class="win__bar"><span class="modal__title">viewer</span><button class="modal__close" aria-label="Close">×</button></div>
+    <div class="modal__body"></div>
+  </div>
+</div>
+
+<script src="vendor/matter.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

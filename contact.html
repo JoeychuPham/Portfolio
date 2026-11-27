@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — JoeyChu</title>
+  <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="contact">
+<div class="frame">
+
+  <header class="nav">
+    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <nav class="nav__links" id="navLinks">
+      <a href="about.html" data-nav="about">About</a>
+      <a href="work.html" data-nav="work">Work</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="row contact">
+      <div class="cell contact__text">
+        <p class="crumbs"><a href="index.html">Home</a> / Contact</p>
+        <h1 class="page-title">let’s talk</h1>
+        <p style="color:var(--ink-2);margin-top:24px;max-width:440px;">Open to collaborations, freelance illustration and animation projects. Say hi on any of these:</p>
+        <div class="contact__links">
+          <a href="https://www.facebook.com/joeychu.2025" target="_blank" rel="noopener"><svg class="ico"><use href="#i-facebook"/></svg>Facebook<span>joeychu.2025</span></a>
+          <a href="https://www.instagram.com/baochau196?igsh=MXNibW0yYnhjZmdvaw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener"><svg class="ico"><use href="#i-instagram"/></svg>Instagram<span>@baochau196</span></a>
+          <!-- TODO: replace with your real email (both the href and the label) -->
+          <a href="mailto:your-email@gmail.com"><svg class="ico"><use href="#i-mail"/></svg>Email<span>your-email@gmail.com</span></a>
+        </div>
+      </div>
+      <div class="cell contact__chat dots">
+        <div class="win win--green chat">
+          <div class="win__bar"><span>‹ Live Chat</span><span class="win__ctrl"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="chat__body">
+            <p class="chat__date">Today</p>
+            <p class="bubble bubble--in">hi! i’m joey 👋</p>
+            <p class="bubble bubble--in">i draw, animate and make interactive stories.</p>
+            <p class="bubble bubble--out">can we work together?</p>
+            <p class="bubble bubble--in">yes!! send me a message on facebook, instagram or email ✿</p>
+            <p class="bubble bubble--in typing"><i></i><i></i><i></i></p>
+          </div>
+          <div class="chat__input"><span>Type your message…</span><svg class="ico"><use href="#i-send"/></svg></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
+    <span class="foot__line"></span>
+    <span>2025</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="win win--red modal__win" role="dialog" aria-modal="true">
+    <div class="win__bar"><span class="modal__title">viewer</span><button class="modal__close" aria-label="Close">×</button></div>
+    <div class="modal__body"></div>
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>

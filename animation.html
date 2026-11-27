@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animation — JoeyChu</title>
+  <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="work">
+<div class="frame">
+
+  <header class="nav">
+    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <nav class="nav__links" id="navLinks">
+      <a href="about.html" data-nav="about">About</a>
+      <a href="work.html" data-nav="work">Work</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="discs" id="discs">
+      <div class="discs__info">
+        <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 02 animation</p>
+        <h1 class="discs__title" id="discTitle">Yokai Delusion</h1>
+        <dl class="discs__meta" id="discMeta"></dl>
+      </div>
+      <div class="discs__track" id="discTrack">
+        <article class="disc" id="yokai" data-item="yokai" data-group="anim" data-title="Yokai Delusion" data-type="2D animation" data-year="2024" data-line="A curious Tanuki, a field of strange mushrooms and a very convincing hallucination." data-yt="dwHynVpW92g" data-slides="asset/yokai10.jpg|asset/yokai1.png|asset/yokai2.png|asset/yokai3.png|asset/yokai4.png|asset/yokai5.png|asset/yokai6.png|asset/yokai7.png|asset/yokai8.png|asset/yokai9.png" tabindex="0" role="button" aria-label="Play Yokai Delusion">
+          <div class="disc__spin"><img src="asset/yokai10.jpg" alt="Yokai Delusion"><span class="disc__hole"></span></div>
+          <span class="disc__shine"></span>
+          <div class="info">
+            <h2>Yokai Delusion</h2>
+            <p class="meta">2D Animation · 2024</p>
+            <p>A young and curious Tanuki sneaks into a house whose owner grows a small field of strange mushrooms. Unable to resist, he steals them all and runs back to the forest, where one bite makes him hallucinate mountains of gold and a lake of sake.</p>
+            <p>In reality, he is eating rocks, swimming in a pile of leaves and drinking mud, until the toxin finally wears off.</p>
+          </div>
+        </article>
+        <article class="disc" id="lost" data-item="lost" data-group="anim" data-title="LOST" data-type="Digital video" data-year="2025" data-line="A bright, empty digital world that slowly turns into a nightmare." data-yt="1K6XDuYy0S0" data-slides="asset/lost.png|asset/lost1.png|asset/lost2.png|asset/lost3.png|asset/lost4.png|asset/lost5.png|asset/lost6.png" tabindex="0" role="button" aria-label="Play LOST">
+          <div class="disc__spin"><img src="asset/lost.png" alt="LOST"><span class="disc__hole"></span></div>
+          <span class="disc__shine"></span>
+          <div class="info">
+            <h2>LOST</h2>
+            <p class="meta">Digital Video · 2025</p>
+            <p>A Digital Media project exploring a bright yet empty digital world that slowly transforms into a nightmare, reflecting the feeling of being chased, trapped, and losing oneself with no clear way out.</p>
+          </div>
+        </article>
+      </div>
+      <div class="discs__foot">
+        <p class="discs__line" id="discLine"></p>
+        <p class="discs__play">Click the disc to play ▶</p>
+      </div>
+      <div class="discs__nav">
+        <button id="discPrev" aria-label="Previous film"><svg class="ico"><use href="#i-left"/></svg></button>
+        <span id="discCount">01 / 02</span>
+        <button id="discNext" aria-label="Next film"><svg class="ico"><use href="#i-right"/></svg></button>
+      </div>
+    </section>
+    <nav class="row pager">
+      <a class="cell" href="illustration.html"><span class="small-caps"><svg class="ico"><use href="#i-left"/></svg> Previous</span><strong>illustration</strong></a>
+      <a class="cell" href="interactive.html"><span class="small-caps">Next <svg class="ico"><use href="#i-right"/></svg></span><strong>interactive</strong></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
+    <span class="foot__line"></span>
+    <span>2025</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="win win--red modal__win" role="dialog" aria-modal="true">
+    <div class="win__bar"><span class="modal__title">viewer</span><button class="modal__close" aria-label="Close">×</button></div>
+    <div class="modal__body"></div>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Work viewer">
+  <div class="viewer__top"><span id="vCount">01 / 01</span><button id="vClose">Close ×</button></div>
+  <div class="viewer__stage" id="vStage"></div>
+  <aside class="viewer__info" id="vInfo"></aside>
+  <button class="viewer__arrow viewer__arrow--prev" id="vPrev" aria-label="Previous"><svg class="ico"><use href="#i-left"/></svg></button>
+  <button class="viewer__arrow viewer__arrow--next" id="vNext" aria-label="Next"><svg class="ico"><use href="#i-right"/></svg></button>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

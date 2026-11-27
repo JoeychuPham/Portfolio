@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — JoeyChu</title>
+  <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="about">
+<div class="frame">
+
+  <header class="nav">
+    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <nav class="nav__links" id="navLinks">
+      <a href="about.html" data-nav="about">About</a>
+      <a href="work.html" data-nav="work">Work</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="about-head">
+      <div>
+        <p class="crumbs"><a href="index.html">Home</a> / About</p>
+        <h1 class="page-title">about me</h1>
+      </div>
+      <p class="about-head__hint">Click a paper to bring it forward ✦</p>
+    </section>
+
+    <!-- Each .note is a paper in the folder. Position/size/tilt: --x --y --w --r in styles.css -->
+    <section class="desk">
+      <div class="board" id="board">
+        <div class="kraft" aria-hidden="true"></div>
+
+        <article class="note note--torn">
+          <svg class="clip" viewBox="0 0 34 80" aria-hidden="true"><path d="M10 60 V14 a7 7 0 0 1 14 0 V66 a10 10 0 0 1 -20 0 V22"/></svg>
+          <div class="torn">
+            <h2>Hi! I'm<br>Bao Chau</h2>
+            <p>aka JoeyChu ♡<br>sketching &amp; storytelling since I was little</p>
+            <small>DIGITAL MEDIA · RMIT</small>
+          </div>
+        </article>
+
+        <article class="note note--planner">
+          <div class="planner">
+            <span class="planner__date">2024 — 2025</span>
+            <p class="planner__head">mediums I love,<br>old &amp; new</p>
+            <ul>
+              <li>colored pencils ✓</li>
+              <li class="is-hl">storytelling &amp; emotional atmosphere</li>
+              <li>watercolor ✓</li>
+              <li>line art ✓</li>
+              <li>digital art ✓</li>
+              <li>2D animation ✓</li>
+              <li><s>global trade</s> → digital media</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="note note--notebook">
+          <div class="notebook">
+            <h2>About me —<br>digital media student</h2>
+            <dl>
+              <dt>Now:</dt>
+              <dd>Digital Media student at RMIT University.</dd>
+              <dt>Background:</dt>
+              <dd>International business. Although it led me toward global trade, art has remained a constant source of inspiration.</dd>
+              <dt>Story:</dt>
+              <dd>From a young age I have enjoyed sketching and storytelling, bringing my imaginative worlds to life through colored pencils, watercolor, line art and, more recently, digital art.</dd>
+              <dt>Tools:</dt>
+              <dd>Photoshop. Illustrator. Blender.<br>DaVinci Resolve. Figma. VS Code.</dd>
+              <dt>Goal:</dt>
+              <dd>Keep chasing my dream by exploring new experiences within the Digital Media major.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="note note--badge">
+          <span class="lanyard" aria-hidden="true"></span>
+          <span class="hook" aria-hidden="true"></span>
+          <div class="sleeve">
+            <div class="sleeve__slot"></div>
+            <div class="idcard">
+              <p class="idcard__brand">JoeyChu</p>
+              <div class="idcard__row">
+                <div>
+                  <p class="idcard__field">first name<b>Bao Chau</b></p>
+                  <p class="idcard__field">position<b>Digital Media student</b></p>
+                  <p class="idcard__field">school<b>RMIT University</b></p>
+                </div>
+                <img src="asset/avatar.jpg" alt="Portrait of Bao Chau">
+              </div>
+              <p class="idcard__sign">Bao Chau</p>
+              <div class="idcard__code"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="note note--sticky">
+          <div class="sticky">
+            <p><b>5</b> disciplines<br><b>7</b> projects<br>making since <b>2024</b></p>
+          </div>
+        </article>
+
+        <a class="note note--stamp" href="contact.html"><span class="stamp">say<br>hi!<small>contact ↗</small></span></a>
+      </div>
+    </section>
+
+
+    <!-- SKILLS: icons burst out when you scroll here, then circle around.
+         To add one: copy an <li class="skill">. Icons live in asset/. -->
+    <section class="skills" id="skills" aria-labelledby="skillsTitle">
+      <div class="skills__center">
+        <p class="crumbs">What I work with</p>
+        <h2 class="skills__title" id="skillsTitle">skills</h2>
+        <p class="skills__sub">Tools and crafts I use to tell stories.</p>
+      </div>
+      <ul class="skills__orbit" id="skillsOrbit">
+        <li class="skill skill--icon"><img src="asset/Pts.svg" alt=""><span>Photoshop</span></li>
+        <li class="skill skill--word" style="--c: var(--green)">Character design</li>
+        <li class="skill skill--icon"><img src="asset/Ai.svg" alt=""><span>Illustrator</span></li>
+        <li class="skill skill--word" style="--c: var(--red)">2D animation</li>
+        <li class="skill skill--icon"><img src="asset/blender.svg" alt=""><span>Blender</span></li>
+        <li class="skill skill--word" style="--c: var(--yellow)">Storytelling</li>
+        <li class="skill skill--icon"><img src="asset/davinci.svg" alt=""><span>DaVinci Resolve</span></li>
+        <li class="skill skill--word" style="--c: var(--sky)">Watercolor</li>
+        <li class="skill skill--icon"><img src="asset/Figma.svg" alt=""><span>Figma</span></li>
+        <li class="skill skill--word" style="--c: var(--pink)">Digital art</li>
+        <li class="skill skill--icon"><img src="asset/VS.svg" alt=""><span>VS Code</span></li>
+        <li class="skill skill--word" style="--c: var(--blue)">Line art</li>
+      </ul>
+    </section>
+
+    <nav class="row pager">
+      <a class="cell" href="index.html"><span class="small-caps"><svg class="ico"><use href="#i-left"/></svg> Back</span><strong>home</strong></a>
+      <a class="cell" href="work.html"><span class="small-caps">Next <svg class="ico"><use href="#i-right"/></svg></span><strong>work</strong></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
+    <span class="foot__line"></span>
+    <span>2025</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="win win--red modal__win" role="dialog" aria-modal="true">
+    <div class="win__bar"><span class="modal__title">viewer</span><button class="modal__close" aria-label="Close">×</button></div>
+    <div class="modal__body"></div>
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>

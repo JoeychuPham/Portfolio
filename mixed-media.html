@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mixed Media — JoeyChu</title>
+  <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="work">
+<div class="frame">
+
+  <header class="nav">
+    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <nav class="nav__links" id="navLinks">
+      <a href="about.html" data-nav="about">About</a>
+      <a href="work.html" data-nav="work">Work</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="gallery">
+    <header class="ph ">
+      <div>
+        <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 04</p>
+        <h1 class="page-title">mixed media</h1>
+      </div>
+      <p class="ph__hint">Click an artwork to see it full screen</p>
+    </header>
+      <div class="room">
+        <div class="room__box">
+          <div class="wall wall--ceil"></div>
+          <div class="wall wall--floor"></div>
+          <div class="wall wall--left">
+            <figure class="art" id="dms1-process" data-item="dms1-process" data-group="mixed" data-title="DMS1 — process" data-slides="asset/dms1.png" tabindex="0" role="button" style="--h: 58%">
+              <img src="asset/dms1.png" alt="Mixed media project, process board">
+              <figcaption>DMS1 · process</figcaption>
+              <div class="info"><h2>DMS1 — process</h2><p class="meta">Digital Media Studio 1: Production · 2025</p><p>Process board for the DMS1 mixed-media piece.</p></div>
+            </figure>
+          </div>
+          <div class="wall wall--right">
+            <div class="plaque">
+              <small>Room 04</small>
+              <h2>Mixed media</h2>
+              <p>From process board to final image.</p>
+              <p>Digital Media Studio 1: Production.</p>
+            </div>
+          </div>
+          <div class="wall wall--back">
+            <figure class="art" id="dms1-final" data-item="dms1-final" data-group="mixed" data-title="DMS1 — final" data-slides="asset/Untitled-1.png" tabindex="0" role="button" style="--h: 62%">
+              <img src="asset/Untitled-1.png" alt="Mixed media project, final piece">
+              <figcaption>DMS1 · final piece</figcaption>
+              <div class="info"><h2>DMS1 — final piece</h2><p class="meta">Digital Media Studio 1: Production · 2025</p><p>The final DMS1 mixed-media piece.</p></div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+    <nav class="row pager">
+      <a class="cell" href="interactive.html"><span class="small-caps"><svg class="ico"><use href="#i-left"/></svg> Previous</span><strong>interactive</strong></a>
+      <a class="cell" href="photography.html"><span class="small-caps">Next <svg class="ico"><use href="#i-right"/></svg></span><strong>photography</strong></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
+    <span class="foot__line"></span>
+    <span>2025</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="win win--red modal__win" role="dialog" aria-modal="true">
+    <div class="win__bar"><span class="modal__title">viewer</span><button class="modal__close" aria-label="Close">×</button></div>
+    <div class="modal__body"></div>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Work viewer">
+  <div class="viewer__top"><span id="vCount">01 / 01</span><button id="vClose">Close ×</button></div>
+  <div class="viewer__stage" id="vStage"></div>
+  <aside class="viewer__info" id="vInfo"></aside>
+  <button class="viewer__arrow viewer__arrow--prev" id="vPrev" aria-label="Previous"><svg class="ico"><use href="#i-left"/></svg></button>
+  <button class="viewer__arrow viewer__arrow--next" id="vNext" aria-label="Next"><svg class="ico"><use href="#i-right"/></svg></button>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Illustration — JoeyChu</title>
+  <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="work">
+<div class="frame">
+
+  <header class="nav">
+    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <nav class="nav__links" id="navLinks">
+      <a href="about.html" data-nav="about">About</a>
+      <a href="work.html" data-nav="work">Work</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="deck-page">
+    <header class="ph ">
+      <div>
+        <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 01</p>
+        <h1 class="page-title">illustration</h1>
+      </div>
+      <p class="ph__hint">Hover to fan the cards · click one to see it full screen</p>
+    </header>
+      <div class="deck-frame">
+        <div class="deck-bar"><span>Original characters</span><b>ILLUSTRATION ⑤</b><span>Landscapes</span></div>
+        <div class="deck" id="deck">
+          <article class="card" id="oc1" data-item="oc1" data-group="illu" data-title="Original character 01" data-slides="asset/OC1.PNG" style="--pos: 50% 22%; --c: #f7b9dc" tabindex="0" role="button" aria-label="Open Original character 01">
+            <div class="card__img"><img src="asset/OC1.PNG" alt="Original character 01" loading="lazy"></div>
+            <p class="card__label">Original character 01</p>
+            <div class="info"><h2>Original character 01</h2><p class="meta">Illustration · 2024—25</p><p>From the Original Character series, painted digitally.</p></div>
+          </article>
+          <article class="card" id="land1" data-item="land1" data-group="illu" data-title="Landscape 01" data-slides="asset/land1.PNG" style="--pos: 50% 50%; --c: #e8382c" tabindex="0" role="button" aria-label="Open Landscape 01">
+            <div class="card__img"><img src="asset/land1.PNG" alt="Landscape 01" loading="lazy"></div>
+            <p class="card__label">Landscape 01</p>
+            <div class="info"><h2>Landscape 01</h2><p class="meta">Illustration · 2025</p><p>From the Landscape series, painted digitally.</p></div>
+          </article>
+          <article class="card" id="oc2" data-item="oc2" data-group="illu" data-title="Original character 02" data-slides="asset/OC2.PNG" style="--pos: 50% 25%; --c: #1f7a3a" tabindex="0" role="button" aria-label="Open Original character 02">
+            <div class="card__img"><img src="asset/OC2.PNG" alt="Original character 02" loading="lazy"></div>
+            <p class="card__label">Original character 02</p>
+            <div class="info"><h2>Original character 02</h2><p class="meta">Illustration · 2024—25</p><p>From the Original Character series, painted digitally.</p></div>
+          </article>
+          <article class="card" id="land2" data-item="land2" data-group="illu" data-title="Landscape 02" data-slides="asset/land2.PNG" style="--pos: 50% 50%; --c: #1d5cf0" tabindex="0" role="button" aria-label="Open Landscape 02">
+            <div class="card__img"><img src="asset/land2.PNG" alt="Landscape 02" loading="lazy"></div>
+            <p class="card__label">Landscape 02</p>
+            <div class="info"><h2>Landscape 02</h2><p class="meta">Illustration · 2025</p><p>From the Landscape series, painted digitally.</p></div>
+          </article>
+          <article class="card" id="oc3" data-item="oc3" data-group="illu" data-title="Original character 03" data-slides="asset/OC3.PNG" style="--pos: 50% 25%; --c: #f9e322" tabindex="0" role="button" aria-label="Open Original character 03">
+            <div class="card__img"><img src="asset/OC3.PNG" alt="Original character 03" loading="lazy"></div>
+            <p class="card__label">Original character 03</p>
+            <div class="info"><h2>Original character 03</h2><p class="meta">Illustration · 2024—25</p><p>From the Original Character series, painted digitally.</p></div>
+          </article>
+        </div>
+        <div class="deck-bar deck-bar--foot"><span>2024—25</span><b>CLICK A CARD</b><span>Digital painting</span></div>
+      </div>
+    </section>
+    <nav class="row pager">
+      <a class="cell" href="work.html"><span class="small-caps"><svg class="ico"><use href="#i-left"/></svg> Previous</span><strong>all work</strong></a>
+      <a class="cell" href="animation.html"><span class="small-caps">Next <svg class="ico"><use href="#i-right"/></svg></span><strong>animation</strong></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
+    <span class="foot__line"></span>
+    <span>2025</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="win win--red modal__win" role="dialog" aria-modal="true">
+    <div class="win__bar"><span class="modal__title">viewer</span><button class="modal__close" aria-label="Close">×</button></div>
+    <div class="modal__body"></div>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Work viewer">
+  <div class="viewer__top"><span id="vCount">01 / 01</span><button id="vClose">Close ×</button></div>
+  <div class="viewer__stage" id="vStage"></div>
+  <aside class="viewer__info" id="vInfo"></aside>
+  <button class="viewer__arrow viewer__arrow--prev" id="vPrev" aria-label="Previous"><svg class="ico"><use href="#i-left"/></svg></button>
+  <button class="viewer__arrow viewer__arrow--next" id="vNext" aria-label="Next"><svg class="ico"><use href="#i-right"/></svg></button>
+</div>
+<script src="main.js"></script>
+</body>
+</html>
