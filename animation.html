@@ -7,20 +7,20 @@
   <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="work">
 <div class="frame">
 
   <header class="nav">
-    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <a href="index.html" class="nav__logo">JoeyChu<span class="nav__dot" aria-hidden="true"></span></a>
     <nav class="nav__links" id="navLinks">
       <a href="about.html" data-nav="about">About</a>
       <a href="work.html" data-nav="work">Work</a>
       <a href="contact.html" data-nav="contact">Contact</a>
     </nav>
-    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <a href="contact.html" class="nav__cta">Contact me <svg class="ico"><use href="#i-arrow"/></svg></a>
     <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
@@ -30,9 +30,11 @@
         <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 02 animation</p>
         <h1 class="discs__title" id="discTitle">Yokai Delusion</h1>
         <dl class="discs__meta" id="discMeta"></dl>
+        <p class="discs__line" id="discLine"></p>
+        <p class="discs__play">Click the front disc to play it on the TV ▶</p>
       </div>
       <div class="discs__track" id="discTrack">
-        <article class="disc" id="yokai" data-item="yokai" data-group="anim" data-title="Yokai Delusion" data-type="2D animation" data-year="2024" data-line="A curious Tanuki, a field of strange mushrooms and a very convincing hallucination." data-yt="dwHynVpW92g" data-slides="asset/yokai10.jpg|asset/yokai1.png|asset/yokai2.png|asset/yokai3.png|asset/yokai4.png|asset/yokai5.png|asset/yokai6.png|asset/yokai7.png|asset/yokai8.png|asset/yokai9.png" tabindex="0" role="button" aria-label="Play Yokai Delusion">
+        <article class="disc" id="yokai" data-item="yokai" data-group="anim" data-title="Yokai Delusion" data-type="2D animation" data-year="2024" data-line="A curious Tanuki, a field of strange mushrooms and a very convincing hallucination." data-yt="dwHynVpW92g" data-accent="#ff4f7a" data-slides="asset/yokai10.jpg|asset/yokai1.png|asset/yokai2.png|asset/yokai3.png|asset/yokai4.png|asset/yokai5.png|asset/yokai6.png|asset/yokai7.png|asset/yokai8.png|asset/yokai9.png" tabindex="0" role="button" aria-label="Play Yokai Delusion">
           <div class="disc__spin"><img src="asset/yokai10.jpg" alt="Yokai Delusion"><span class="disc__hole"></span></div>
           <span class="disc__shine"></span>
           <div class="info">
@@ -42,7 +44,7 @@
             <p>In reality, he is eating rocks, swimming in a pile of leaves and drinking mud, until the toxin finally wears off.</p>
           </div>
         </article>
-        <article class="disc" id="lost" data-item="lost" data-group="anim" data-title="LOST" data-type="Digital video" data-year="2025" data-line="A bright, empty digital world that slowly turns into a nightmare." data-yt="1K6XDuYy0S0" data-slides="asset/lost.png|asset/lost1.png|asset/lost2.png|asset/lost3.png|asset/lost4.png|asset/lost5.png|asset/lost6.png" tabindex="0" role="button" aria-label="Play LOST">
+        <article class="disc" id="lost" data-item="lost" data-group="anim" data-title="LOST" data-type="Digital video" data-year="2025" data-line="A bright, empty digital world that slowly turns into a nightmare." data-yt="1K6XDuYy0S0" data-accent="#6d7dff" data-slides="asset/lost.png|asset/lost1.png|asset/lost2.png|asset/lost3.png|asset/lost4.png|asset/lost5.png|asset/lost6.png" tabindex="0" role="button" aria-label="Play LOST">
           <div class="disc__spin"><img src="asset/lost.png" alt="LOST"><span class="disc__hole"></span></div>
           <span class="disc__shine"></span>
           <div class="info">
@@ -52,14 +54,47 @@
           </div>
         </article>
       </div>
-      <div class="discs__foot">
-        <p class="discs__line" id="discLine"></p>
-        <p class="discs__play">Click the disc to play ▶</p>
-      </div>
       <div class="discs__nav">
         <button id="discPrev" aria-label="Previous film"><svg class="ico"><use href="#i-left"/></svg></button>
         <span id="discCount">01 / 02</span>
         <button id="discNext" aria-label="Next film"><svg class="ico"><use href="#i-right"/></svg></button>
+      </div>
+
+      <!-- Retro TV: clicking the front disc plays its film here (TV left, info right).
+           The screen is 16:9, so the film fills it exactly. --accent comes from each disc's data-accent. -->
+      <div class="tv" id="tv" aria-hidden="true">
+        <div class="tv__set">
+          <span class="tv__side" aria-hidden="true"></span>
+          <div class="tv__front">
+            <div class="tv__bezel">
+              <div class="tv__screen" id="tvScreen"></div>
+              <span class="tv__glass" aria-hidden="true"></span>
+            </div>
+            <div class="tv__panel" aria-hidden="true">
+              <span class="tv__btn tv__btn--wide"></span>
+              <span class="tv__deck"><span class="tv__btn"></span><span class="tv__tape"><i></i><i></i><i></i></span><span class="tv__btn"></span></span>
+              <span class="tv__knob"></span>
+              <span class="tv__knob tv__knob--accent"></span>
+            </div>
+            <div class="tv__panel tv__panel--low" aria-hidden="true">
+              <span class="tv__knob tv__knob--small"></span>
+              <span class="tv__grille"></span>
+            </div>
+          </div>
+        </div>
+        <aside class="tv__info">
+          <p class="tv__now"><span class="tv__onair"></span>Now playing · <span id="tvCount">01 / 02</span></p>
+          <h2 class="tv__title" id="tvTitle"></h2>
+          <dl class="discs__meta tv__meta" id="tvMeta"></dl>
+          <div class="tv__text" id="tvText"></div>
+          <h3 class="tv__h3">Stills <small>click to enlarge</small></h3>
+          <div class="tv__thumbs" id="tvThumbs"></div>
+          <div class="tv__controls">
+            <button id="tvPrev"><svg class="ico"><use href="#i-left"/></svg> Prev</button>
+            <button id="tvEject" class="is-main">Eject ⏏</button>
+            <button id="tvNext">Next <svg class="ico"><use href="#i-right"/></svg></button>
+          </div>
+        </aside>
       </div>
     </section>
     <nav class="row pager">
@@ -70,7 +105,7 @@
 
   <footer class="foot">
     <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
-    <span class="foot__line"></span>
+    <span class="foot__line"><span class="tomato tomato--foot" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></span>
     <span>2025</span>
   </footer>
 </div>

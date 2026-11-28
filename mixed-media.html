@@ -7,20 +7,20 @@
   <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="work">
 <div class="frame">
 
   <header class="nav">
-    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <a href="index.html" class="nav__logo">JoeyChu<span class="nav__dot" aria-hidden="true"></span></a>
     <nav class="nav__links" id="navLinks">
       <a href="about.html" data-nav="about">About</a>
       <a href="work.html" data-nav="work">Work</a>
       <a href="contact.html" data-nav="contact">Contact</a>
     </nav>
-    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <a href="contact.html" class="nav__cta">Contact me <svg class="ico"><use href="#i-arrow"/></svg></a>
     <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
@@ -35,8 +35,14 @@
     </header>
       <div class="room">
         <div class="room__box">
-          <div class="wall wall--ceil"></div>
-          <div class="wall wall--floor"></div>
+          <div class="wall wall--ceil">
+            <span class="track" style="--x: 9%"><i></i><i></i><i></i></span>
+            <span class="track" style="--x: 91%"><i></i><i></i><i></i></span>
+          </div>
+          <div class="wall wall--floor">
+            <span class="bench"><i></i><i></i></span>
+            <span class="floor-tape"></span>
+          </div>
           <div class="wall wall--left">
             <figure class="art" id="dms1-process" data-item="dms1-process" data-group="mixed" data-title="DMS1 — process" data-slides="asset/dms1.png" tabindex="0" role="button" style="--h: 58%">
               <img src="asset/dms1.png" alt="Mixed media project, process board">
@@ -45,6 +51,8 @@
             </figure>
           </div>
           <div class="wall wall--right">
+            <span class="door" aria-hidden="true"><i></i></span>
+            <span class="outlet" aria-hidden="true"></span>
             <div class="plaque">
               <small>Room 04</small>
               <h2>Mixed media</h2>
@@ -53,6 +61,10 @@
             </div>
           </div>
           <div class="wall wall--back">
+            <span class="spot-light" aria-hidden="true"></span>
+            <span class="exit-sign" aria-hidden="true">EXIT →</span>
+            <span class="wall-label" aria-hidden="true"><b>DMS1</b><i></i><i></i><i></i></span>
+            <span class="rope" aria-hidden="true"><i></i><i></i></span>
             <figure class="art" id="dms1-final" data-item="dms1-final" data-group="mixed" data-title="DMS1 — final" data-slides="asset/Untitled-1.png" tabindex="0" role="button" style="--h: 62%">
               <img src="asset/Untitled-1.png" alt="Mixed media project, final piece">
               <figcaption>DMS1 · final piece</figcaption>
@@ -64,13 +76,13 @@
     </section>
     <nav class="row pager">
       <a class="cell" href="interactive.html"><span class="small-caps"><svg class="ico"><use href="#i-left"/></svg> Previous</span><strong>interactive</strong></a>
-      <a class="cell" href="photography.html"><span class="small-caps">Next <svg class="ico"><use href="#i-right"/></svg></span><strong>photography</strong></a>
+      <a class="cell" href="work.html"><span class="small-caps">Next <svg class="ico"><use href="#i-right"/></svg></span><strong>all work</strong></a>
     </nav>
   </main>
 
   <footer class="foot">
     <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
-    <span class="foot__line"></span>
+    <span class="foot__line"><span class="tomato tomato--foot" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></span>
     <span>2025</span>
   </footer>
 </div>

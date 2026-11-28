@@ -7,94 +7,84 @@
   <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Archivo:wdth,wght@62..125,400..900&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="work">
 <div class="frame">
 
   <header class="nav">
-    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <a href="index.html" class="nav__logo">JoeyChu<span class="nav__dot" aria-hidden="true"></span></a>
     <nav class="nav__links" id="navLinks">
       <a href="about.html" data-nav="about">About</a>
       <a href="work.html" data-nav="work">Work</a>
       <a href="contact.html" data-nav="contact">Contact</a>
     </nav>
-    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <a href="contact.html" class="nav__cta">Contact me <svg class="ico"><use href="#i-arrow"/></svg></a>
     <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
   <main>
-    <section class="works grain">
-      <div class="works__head">
-        <h1 class="page-title">works</h1>
-        <p class="page-title works__faded">2024—25</p>
+    <section class="cabinet grain">
+      <div class="cabinet__head">
+        <p class="crumbs"><a href="index.html">Home</a> / Work</p>
+        <h1 class="page-title cabinet__title">works<span class="tomato tomato--title" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></h1>
+        <p class="cabinet__sub">Four folders · hover one to peek inside</p>
       </div>
-      <p class="works__lead">Selected work in digital media, storytelling and emotional atmosphere. Hover a folder to peek inside, click to open it.</p>
 
-      <div class="drawer">
-        <a class="file file--l" href="photography.html" style="--x: 3%; --hl: #c4e6ee" data-name="Photography" data-cat="Photography" data-imgs="">
-          <span class="file__mark">coming soon</span>
-          <span class="file__tab"><span class="file__num">005</span><span class="file__name">Photography</span></span>
-          <span class="file__papers">
-          </span>
-          <span class="file__body"></span>
-        </a>
-        <a class="file file--r" href="mixed-media.html" style="--x: 6%; --hl: #fde39a" data-name="Mixed media" data-cat="Mixed media" data-imgs="asset/Untitled-1.png|asset/dms1.png|">
-          <span class="file__mark">DMS1</span>
-          <span class="file__tab"><span class="file__num">004</span><span class="file__name">Mixed media</span></span>
-          <span class="file__papers">
-            <img src="asset/Untitled-1.png" alt="" loading="lazy" style="--r: -9deg; --d: 0ms">
-            <img src="asset/dms1.png" alt="" loading="lazy" style="--r: 3deg; --d: 60ms">
-          </span>
-          <span class="file__body"></span>
-        </a>
-        <a class="file file--l" href="interactive.html" style="--x: 12%; --hl: #c9cff5" data-name="Interactive" data-cat="Interactive" data-imgs="asset/eye.png|asset/lay down.svg|asset/hallway.png">
-          <span class="file__mark">2 projects</span>
-          <span class="file__tab"><span class="file__num">003</span><span class="file__name">Interactive</span></span>
-          <span class="file__papers">
-            <img src="asset/eye.png" alt="" loading="lazy" style="--r: -9deg; --d: 0ms">
-            <img src="asset/lay down.svg" alt="" loading="lazy" style="--r: 3deg; --d: 60ms">
-            <img src="asset/hallway.png" alt="" loading="lazy" style="--r: 11deg; --d: 120ms">
-          </span>
-          <span class="file__body"></span>
-        </a>
-        <a class="file file--r" href="animation.html" style="--x: 14%; --hl: #ffc4bb" data-name="Animation" data-cat="Animation" data-imgs="asset/yokai10.jpg|asset/lost2.png|asset/yokai3.png">
-          <span class="file__mark">2 films</span>
-          <span class="file__tab"><span class="file__num">002</span><span class="file__name">Animation</span></span>
-          <span class="file__papers">
-            <img src="asset/yokai10.jpg" alt="" loading="lazy" style="--r: -9deg; --d: 0ms">
-            <img src="asset/lost2.png" alt="" loading="lazy" style="--r: 3deg; --d: 60ms">
-            <img src="asset/yokai3.png" alt="" loading="lazy" style="--r: 11deg; --d: 120ms">
-          </span>
-          <span class="file__body"></span>
-        </a>
-        <a class="file file--l" href="illustration.html" style="--x: 5%; --hl: #bfe4cd" data-name="Illustration" data-cat="Illustration" data-imgs="asset/OC1.PNG|asset/land1.PNG|asset/OC2.PNG">
-          <span class="file__mark">OCs &amp; landscapes</span>
-          <span class="file__tab"><span class="file__num">001</span><span class="file__name">Illustration</span></span>
-          <span class="file__papers">
+      <!-- One <a class="folder"> per category, back to front.
+           --c = folder colour · --tx = where the tab sits · --ml/--mr = little side offsets.
+           The images in .folder__papers pop out on hover. -->
+      <div class="folders">
+        <a class="folder" href="illustration.html" style="--c: var(--green); --tx: 12%; --ml: 2%; --mr: 3%">
+          <span class="folder__papers">
             <img src="asset/OC1.PNG" alt="" loading="lazy" style="--r: -9deg; --d: 0ms">
             <img src="asset/land1.PNG" alt="" loading="lazy" style="--r: 3deg; --d: 60ms">
             <img src="asset/OC2.PNG" alt="" loading="lazy" style="--r: 11deg; --d: 120ms">
           </span>
-          <span class="file__body"></span>
+          <span class="folder__tab"><b>Illustration</b></span>
+          <span class="folder__body"></span>
+          <svg class="folder__clip" style="--cx: 9%" viewBox="0 0 30 92" aria-hidden="true"><path d="M9 74 V15 a6 6 0 0 1 12 0 V64 a9 9 0 0 1 -18 0 V24"/></svg>
         </a>
-        <div class="file file--r file--dark" style="--x: 4%">
-          <span class="file__tab"><span class="file__num">JC</span><span class="file__name">2024—25</span></span>
-          <div class="file__body">
-            <div class="peek">
-              <p class="peek__hello">peek<br>inside!</p>
-              <p class="peek__text">Five folders: illustration, animation, interactive, mixed media and photography. Hover a tab above to pull out a few pieces. Have a project in mind? <a href="contact.html">Say hi ↗</a></p>
-            </div>
-          </div>
-        </div>
+        <a class="folder" href="animation.html" style="--c: var(--red); --tx: 52%; --ml: 4%; --mr: 1%">
+          <span class="folder__papers">
+            <img src="asset/yokai10.jpg" alt="" loading="lazy" style="--r: -9deg; --d: 0ms">
+            <img src="asset/lost2.png" alt="" loading="lazy" style="--r: 3deg; --d: 60ms">
+            <img src="asset/yokai3.png" alt="" loading="lazy" style="--r: 11deg; --d: 120ms">
+          </span>
+          <span class="folder__tab"><b>Animation</b></span>
+          <span class="folder__body"></span>
+        </a>
+        <a class="folder" href="interactive.html" style="--c: var(--blue); --tx: 4%; --ml: 1%; --mr: 2.5%">
+          <span class="folder__papers">
+            <img src="asset/eye.png" alt="" loading="lazy" style="--r: -9deg; --d: 0ms">
+            <img src="asset/lay down.svg" alt="" loading="lazy" style="--r: 3deg; --d: 60ms">
+            <img src="asset/hallway.png" alt="" loading="lazy" style="--r: 11deg; --d: 120ms">
+          </span>
+          <span class="folder__tab"><b>Interactive</b></span>
+          <span class="folder__body"></span>
+          <svg class="folder__clip" style="--cx: 58%" viewBox="0 0 30 92" aria-hidden="true"><path d="M9 74 V15 a6 6 0 0 1 12 0 V64 a9 9 0 0 1 -18 0 V24"/></svg>
+        </a>
+        <a class="folder folder--last" href="mixed-media.html" style="--c: var(--yellow); --tx: 30%; --ml: 0%; --mr: 0%">
+          <span class="folder__papers">
+            <img src="asset/Untitled-1.png" alt="" loading="lazy" style="--r: -9deg; --d: 0ms">
+            <img src="asset/dms1.png" alt="" loading="lazy" style="--r: 3deg; --d: 60ms">
+          </span>
+          <span class="folder__tab"><b>Mixed media</b></span>
+          <span class="folder__body"></span>
+          <svg class="folder__clip" style="--cx: 12%" viewBox="0 0 30 92" aria-hidden="true"><path d="M9 74 V15 a6 6 0 0 1 12 0 V64 a9 9 0 0 1 -18 0 V24"/></svg>
+        </a>
+      </div>
+      <div class="cabinet__foot">
+        <p>Have a project in mind?<br><a href="contact.html">say hi!</a></p>
+        <a href="contact.html" class="cabinet__arrow" aria-label="Contact"><svg viewBox="0 0 60 12" aria-hidden="true"><path d="M0 6h57M51 1l6 5-6 5"/></svg></a>
       </div>
     </section>
   </main>
 
   <footer class="foot">
     <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
-    <span class="foot__line"></span>
+    <span class="foot__line"><span class="tomato tomato--foot" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></span>
     <span>2025</span>
   </footer>
 </div>

@@ -106,16 +106,31 @@
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
   targets.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
 
-  // ---------- Chat bubbles appear one by one ----------
-  const chat = document.querySelector('.chat');
-  if (chat) {
-    const bubbles = chat.querySelectorAll('.bubble');
-    const chatIO = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      bubbles.forEach((b, i) => setTimeout(() => b.classList.add('is-in'), 300 + i * 450));
-      chatIO.disconnect();
-    }, { threshold: 0.3 });
-    chatIO.observe(chat);
+  // ---------- Contact: traffic-light lamps ----------
+  // Hovering a lamp (or its row in the list) lights it up. While nobody is
+  // pointing at anything, the lights cycle on their own like a real signal.
+  const signal = document.getElementById('signal');
+  if (signal) {
+    const all = [...document.querySelectorAll('[data-lamp]')];
+    const lamps = [...signal.querySelectorAll('.lamp')];
+    let hovering = false;
+    const light = (key, on) => all.forEach((el) => { if (el.dataset.lamp === key) el.classList.toggle('is-on', on); });
+    all.forEach((el) => {
+      const on = () => { hovering = true; lamps.forEach((l) => l.classList.remove('is-auto')); light(el.dataset.lamp, true); };
+      const off = () => { hovering = false; light(el.dataset.lamp, false); };
+      el.addEventListener('mouseenter', on);
+      el.addEventListener('focus', on);
+      el.addEventListener('mouseleave', off);
+      el.addEventListener('blur', off);
+    });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let step = 0;
+      setInterval(() => {
+        if (hovering) return;
+        lamps.forEach((l, i) => l.classList.toggle('is-auto', i === step % lamps.length));
+        step += 1;
+      }, 1400);
+    }
   }
 
   // =========================================================
@@ -244,7 +259,7 @@
     $v('vClose').addEventListener('click', close);
     document.addEventListener('keydown', (e) => {
       if (!viewerEl.classList.contains('is-open')) return;
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') { close(); e.stopImmediatePropagation(); }
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'ArrowRight') step(1);
     });
@@ -259,12 +274,15 @@
     });
 
     let autoplay = false;
-    return (item, from, play) => {
+    // skipVideo: true = start on the item's first still; a number = jump that many slides past the film
+    return (item, from, play, skipVideo) => {
       autoplay = !!play;
       const group = item.dataset.group;
       const items = group ? [...document.querySelectorAll(`[data-group="${group}"]`)] : [item];
       slides = items.flatMap(slidesOf);
       at = Math.max(0, slides.findIndex((s) => s.item === item));
+      const off = skipVideo === true ? 1 : (+skipVideo || 0);
+      if (off && slides[at + off] && slides[at + off].item === item) at += off;
       lastItem = null;
       opener = from || null;
       render();
@@ -279,8 +297,8 @@
     const item = document.getElementById(el.dataset.item);
     if (item) openViewer(item, el);
   };
-  // Simple pages (illustration, mixed media): click or Enter opens the piece
-  document.querySelectorAll('.card[data-item], .art[data-item]').forEach((el) => {
+  // Mixed media: click or Enter opens the piece
+  document.querySelectorAll('.art[data-item]').forEach((el) => {
     el.addEventListener('click', () => openItem(el));
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(el); } });
   });
@@ -295,15 +313,23 @@
     const $d = (id) => document.getElementById(id);
     let index = 0;
 
+    // Discs sit on a slanted line on the right, so the text on the left stays clear:
+    // the front disc in the middle, later ones climbing up-right, earlier ones sliding down-left.
     const layout = () => {
       const w = discs[0].offsetWidth;
+      const W = track.clientWidth;
+      const H = track.clientHeight;
+      const narrow = W < 860;
+      const cx = narrow ? 0 : W * 0.15;
+      const cy = narrow ? H * 0.2 : H * 0.04;
       discs.forEach((c, i) => {
         const o = i - index;
         const d = Math.abs(o);
-        const x = Math.sign(o) * (d ? w * 0.62 + (d - 1) * w * 0.42 : 0);
-        const turn = Math.max(-58, Math.min(58, -o * 46));
-        c.style.transform = `translate(-50%, -50%) translateX(${x}px) translateZ(${-d * 160}px) rotateY(${turn}deg) rotateX(4deg)`;
-        c.style.opacity = d > 3 ? 0 : 1;
+        const x = cx + (o > 0 ? o * w * 0.5 : o * w * 0.42);
+        const y = cy - (o > 0 ? o * w * 0.24 : o * w * 0.3);
+        const s = 1 - Math.min(d, 3) * 0.14;
+        c.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${-d * 120}px) rotateX(12deg) rotateY(-18deg) rotateZ(-5deg) scale(${s})`;
+        c.style.opacity = d > 3 ? 0 : o < 0 ? 0.5 : 1;
         c.style.zIndex = 100 - d;
         c.classList.toggle('is-active', o === 0);
         c.setAttribute('aria-label', (o === 0 ? 'Play ' : 'Show ') + c.dataset.title);
@@ -317,10 +343,71 @@
     };
     const go = (i) => { index = Math.min(discs.length - 1, Math.max(0, i)); layout(); };
 
+    // ---- retro TV: the front disc plays on the TV (left), its info fills the column on the right ----
+    const tv = $d('tv');
+    const tvScreen = $d('tvScreen');
+    const playing = () => discsEl.classList.contains('is-playing');
+    let tune = 0;
+    const card = (a) => `<div class="tv__card"><b>${a.dataset.title.split(' ').join('<br>')}</b><small>${a.dataset.type} · ${a.dataset.year}</small></div>`;
+    const startFilm = () => {
+      const a = discs[index];
+      tvScreen.classList.add('is-tuning');
+      tvScreen.innerHTML = card(a) + ytFrame(a.dataset.yt);
+      clearTimeout(tune);
+      tune = setTimeout(() => tvScreen.classList.remove('is-tuning'), 650);
+    };
+    // stop the film but leave the title card and a play button on the screen
+    const pauseFilm = () => {
+      const a = discs[index];
+      tvScreen.innerHTML = `${card(a)}<button class="tv__play" type="button"><svg class="ico"><use href="#i-play"/></svg>Play</button>`;
+      tvScreen.querySelector('.tv__play').addEventListener('click', startFilm);
+    };
+    const fillInfo = () => {
+      const a = discs[index];
+      // the film colour tints the TV glow and the rays behind it
+      [tv, discsEl].forEach((el) => el.style.setProperty('--accent', a.dataset.accent || '#ff4f7a'));
+      $d('tvCount').textContent = `${String(index + 1).padStart(2, '0')} / ${String(discs.length).padStart(2, '0')}`;
+      $d('tvTitle').textContent = a.dataset.title;
+      $d('tvMeta').innerHTML = $d('discMeta').innerHTML;
+      $d('tvText').innerHTML = [...a.querySelectorAll('.info p:not(.meta)')].map((p) => p.outerHTML).join('');
+      const stills = (a.dataset.slides || '').split('|').filter(Boolean);
+      $d('tvThumbs').innerHTML = stills.map((src, i) => `<button type="button" data-i="${i}" aria-label="Still ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`).join('');
+      $d('tvThumbs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        pauseFilm();
+        openViewer(a, b, false, +b.dataset.i + 1);
+      }));
+      $d('tvPrev').disabled = index === 0;
+      $d('tvNext').disabled = index === discs.length - 1;
+    };
+    const playOnTv = () => {
+      fillInfo();
+      startFilm();
+      if (!playing()) {
+        discsEl.classList.add('is-playing');
+        tv.setAttribute('aria-hidden', 'false');
+        $d('tvEject').focus({ preventScroll: true });
+      }
+      // line the TV up just under the (sticky) nav
+      const nav = document.querySelector('.nav');
+      const navH = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
+      window.scrollTo({ top: discsEl.getBoundingClientRect().top + window.scrollY - navH, behavior: 'smooth' });
+    };
+    const eject = (refocus = true) => {
+      if (!playing()) return;
+      discsEl.classList.remove('is-playing');
+      tv.setAttribute('aria-hidden', 'true');
+      tvScreen.innerHTML = '';   // stops the film
+      if (refocus) discs[index].focus({ preventScroll: true });
+    };
+    $d('tvEject').addEventListener('click', () => eject());
+    $d('tvPrev').addEventListener('click', () => { go(index - 1); playOnTv(); });
+    $d('tvNext').addEventListener('click', () => { go(index + 1); playOnTv(); });
+
     $d('discPrev').addEventListener('click', () => go(index - 1));
     $d('discNext').addEventListener('click', () => go(index + 1));
     document.addEventListener('keydown', (e) => {
       if (document.body.classList.contains('is-viewing')) return;
+      if (playing()) { if (e.key === 'Escape') eject(); return; }
       if (e.key === 'ArrowLeft') go(index - 1);
       if (e.key === 'ArrowRight') go(index + 1);
     });
@@ -346,7 +433,7 @@
     }, { passive: false });
 
     discs.forEach((c, i) => {
-      const activate = () => { if (moved) return; if (i === index) openViewer(c, c, true); else go(i); };
+      const activate = () => { if (moved) return; if (i === index) playOnTv(); else go(i); };
       c.addEventListener('click', activate);
       c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
     });
@@ -355,138 +442,209 @@
   }
 
   // =========================================================
-  // PHOTOGRAPHY: prints on a slowly spinning ring
+  // ILLUSTRATION: a row of same-size cards, overlapping; hover one and it opens out
   // =========================================================
-  const ringStage = document.getElementById('ringStage');
-  if (ringStage) {
-    const ring = document.getElementById('ring');
-    const prints = [...ringStage.querySelectorAll('.photo')];
-    const n = prints.length;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let angle = 0;
-    let speed = still ? 0 : 0.05;   // degrees per frame when idle
-    let radius = 0;
+  document.querySelectorAll('[data-fan]').forEach((fan) => {
+    const track = fan.querySelector('.fan__track');
+    const cards = [...track.querySelectorAll('.photo')];
+    const cap = fan.parentElement.querySelector('.fan__cap');
+    const n = cards.length;
+    const touch = window.matchMedia('(hover: none)').matches;
+    let active = -1;
 
-    const place = () => {
-      const unit = parseFloat(getComputedStyle(ringStage).getPropertyValue('--unit')) || 180;
-      radius = Math.max(200, Math.min(window.innerWidth * .42, (n * unit * 1.9) / (2 * Math.PI)));
-      ringStage.style.setProperty('--r', `${radius}px`);
-    };
-    const draw = () => {
-      prints.forEach((p, i) => {
-        const a = i * (360 / n) + angle;
-        p.style.transform = `translate(-50%, -50%) translateY(var(--y)) rotateY(${a}deg) translateZ(${radius}px)`;
-        // prints on the far side fade a little
-        const facing = Math.cos(a * Math.PI / 180);
-        p.style.opacity = (0.55 + 0.45 * Math.max(0, facing)).toFixed(2);
-        p.style.zIndex = Math.round(facing * 100) + 100;
-      });
-    };
-
-    // drag to spin, with a little momentum
-    let lastX = null;
-    let moved = 0;
-    let fling = 0;
-    ring.addEventListener('pointerdown', (e) => { lastX = e.clientX; moved = 0; fling = 0; ring.classList.add('is-grabbing'); });
-    window.addEventListener('pointermove', (e) => {
-      if (lastX === null) return;
-      const dx = e.clientX - lastX;
-      lastX = e.clientX;
-      moved += Math.abs(dx);
-      angle += dx * 0.25;
-      fling = dx * 0.25;
-      if (still) draw();
-    });
-    window.addEventListener('pointerup', () => { lastX = null; ring.classList.remove('is-grabbing'); });
-    ring.addEventListener('dragstart', (e) => e.preventDefault());
-
-    let hover = false;
-    ring.addEventListener('mouseover', (e) => { hover = !!e.target.closest('.photo'); });
-    ring.addEventListener('mouseleave', () => { hover = false; });
-
-    const tick = () => {
-      if (lastX === null) {
-        angle += fling + (hover ? speed * 0.2 : speed);
-        fling *= 0.94;
-      }
-      draw();
-      requestAnimationFrame(tick);
-    };
-
-    // a print opens full screen once it has a real photo inside
-    prints.forEach((p, i) => {
-      const open = () => { if (p.classList.contains('has-img') && moved <= 6) openViewer(p, p); };
-      p.addEventListener('click', open);
-      p.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
-      if (p.querySelector('img')) {
-        const img = p.querySelector('img');
-        p.dataset.slides = img.getAttribute('src');
-        p.dataset.group = 'photo';
-        p.dataset.title = img.alt || `Photo ${String(i + 1).padStart(2, '0')}`;
-        p.classList.add('has-img');
-      }
+    cards.forEach((p, i) => {
+      const img = p.querySelector('img');
+      p.dataset.slides ||= img.getAttribute('src');
+      p.dataset.title ||= img.alt || `Piece ${String(i + 1).padStart(2, '0')}`;
+      p.classList.add('has-img');
     });
 
-    window.addEventListener('resize', () => { place(); draw(); });
-    place();
-    draw();
-    if (!still) requestAnimationFrame(tick);
-  }
-
-  // =========================================================
-  // ABOUT: skill icons burst out on scroll, then circle around
-  // =========================================================
-  const orbit = document.getElementById('skillsOrbit');
-  if (orbit) {
-    const items = [...orbit.children];
-    const n = items.length;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const outBack = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
-    let start = null;     // when the burst began
-    let spin = 0;         // orbit angle (radians)
-    let last = 0;
-    let running = false;
-    let slow = false;
-
-    const draw = (now) => {
-      const W = orbit.clientWidth;
-      const H = orbit.clientHeight;
-      items.forEach((el, i) => {
-        const t = still ? 1 : Math.min(1, Math.max(0, (now - start - i * 55) / 900));
-        const k = start === null ? 0 : outBack(t);
-        const a = spin + (i / n) * Math.PI * 2 - Math.PI / 2;
-        const rx = W / 2 - el.offsetWidth / 2 - 6;
-        const ry = H / 2 - el.offsetHeight / 2 - 6;
-        el.style.transform = `translate(-50%, -50%) translate(${Math.cos(a) * rx * k}px, ${Math.sin(a) * ry * k}px) scale(${0.2 + 0.8 * Math.min(k, 1.05)})`;
-        el.style.opacity = start === null ? 0 : Math.min(1, t * 3).toFixed(2);
-      });
-    };
-    const loop = (now) => {
-      if (!running) return;
-      const dt = last ? Math.min(50, now - last) : 16;
-      last = now;
-      spin += (slow ? 0.00002 : 0.00011) * dt;
-      draw(now);
-      requestAnimationFrame(loop);
-    };
-    orbit.addEventListener('mouseover', (e) => { slow = !!e.target.closest('.skill'); });
-    orbit.addEventListener('mouseleave', () => { slow = false; });
-
-    draw(0);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) {
-          if (start === null) start = performance.now();
-          orbit.classList.add('is-out');
-          if (still) { draw(performance.now()); return; }
-          if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
-        } else {
-          running = false;
+    // every card rests angled and tucked under the one on its left;
+    // the active card turns flat and its neighbours slide out of the way
+    const layout = () => {
+      const W = cards[0].offsetWidth;
+      const step = W * 0.36;                 // how much of each card peeks out
+      const gap = W * 0.12;
+      const openR = W + gap - step;          // room made on the right of the active card
+      const openL = W * 0.32;                // ...and on its left
+      const pad = parseFloat(getComputedStyle(fan).paddingLeft) || 0;
+      cards.forEach((p, i) => {
+        let x = i * step + openL;
+        let rot = 42, z = n - i, lift = 0, s = 1;
+        if (active >= 0) {
+          if (i > active) x += openR;
+          if (i < active) x -= openL;
+          if (i === active) { rot = 0; z = n + 5; lift = -14; s = 1.04; }
         }
+        p.style.transform = `translate3d(${x}px, ${lift}px, 0) perspective(1400px) rotateY(${rot}deg) scale(${s})`;
+        p.style.zIndex = z;
+        p.classList.toggle('is-active', i === active);
       });
-    }, { threshold: 0.3 });
-    io.observe(orbit);
-    window.addEventListener('resize', () => draw(performance.now() + 1e5));
+      track.style.width = `${(n - 1) * step + openL * 2 + openR + W + pad}px`;
+      if (cap) {
+        const p = cards[active];
+        cap.classList.toggle('is-on', !!p);
+        if (p) cap.innerHTML = `<b>${p.dataset.title}</b><span>${p.querySelector('.meta')?.textContent || ''}</span>`;
+      }
+    };
+    const setActive = (i) => { if (i === active) return; active = i; layout(); };
+
+    // drag the row sideways (touch scrolls natively)
+    let downX = null, startScroll = 0, moved = 0;
+    fan.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      downX = e.clientX; startScroll = fan.scrollLeft; moved = 0; fan.classList.add('is-grabbing');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (downX === null) return;
+      moved = Math.max(moved, Math.abs(e.clientX - downX));
+      fan.scrollLeft = startScroll - (e.clientX - downX);
+    });
+    window.addEventListener('pointerup', () => { downX = null; fan.classList.remove('is-grabbing'); });
+    fan.addEventListener('dragstart', (e) => e.preventDefault());
+
+    cards.forEach((p, i) => {
+      p.addEventListener('mouseenter', () => { if (downX === null) setActive(i); });
+      p.addEventListener('focus', () => setActive(i));
+      p.addEventListener('click', () => {
+        if (moved > 6) { moved = 0; return; }
+        // on touch screens the first tap opens the card out, the second opens it full screen
+        if (touch && active !== i) { setActive(i); return; }
+        openViewer(p, p);
+      });
+      p.addEventListener('keydown', (e) => { if (e.key === 'Enter') openViewer(p, p); });
+    });
+    track.addEventListener('mouseleave', () => setActive(-1));
+    window.addEventListener('resize', layout);
+    layout();
+    requestAnimationFrame(() => fan.classList.add('is-ready'));
+  });
+
+  // =========================================================
+  // ABOUT: a bag of pixel coins — they pour in when you scroll here,
+  // main skill coins turn green on hover, click the bag to shake it
+  // =========================================================
+  const pack = document.getElementById('pack');
+  if (pack) {
+    const bag = pack.querySelector('.pack__bag');
+    const pile = document.getElementById('coins');
+    const list = document.getElementById('skillsList');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // pixel drawings ('#' = black pixel), centred inside a pixel ring
+    const glyphs = {
+      ps: ['###.......', '#..#......', '#..#..###.', '###..#....', '#.....##..', '#.......#.', '#....###..'],
+      ai: ['.##....#', '#..#....', '#..#...#', '####...#', '#..#...#', '#..#...#'],
+      blender: ['.....####.', '....#....#', '#####.##.#', '....#.##.#', '..###....#', '....#....#', '.....####.'],
+      figma: ['.###.##.', '####.###', '.###.##.', '.###.##.', '####.###', '.###.##.', '.###....', '####....', '.###....'],
+      davinci: ['....##....', '...####...', '...####...', '....##....', '.##....##.', '####..####', '####..####', '.##....##.'],
+      code: ['...#...#.#...', '..#....#..#..', '.#....#....#.', '#.....#.....#', '.#....#....#.', '..#..#....#..', '...#.#...#...'],
+      face: ['..######..', '.########.', '##......##', '#..#..#..#', '#........#', '#..####..#', '.#......#.', '..######..'],
+      film: ['##########', '#.##.##.##', '##########', '#........#', '#........#', '#........#', '##########', '#.##.##.##', '##########'],
+      book: ['.###..###.', '#...##...#', '#...##...#', '#...##...#', '#...##...#', '.###..###.', '....##....'],
+      drop: ['....#....', '...###...', '..##.##..', '.##...##.', '##.....##', '##.....##', '.##...##.', '..#####..'],
+      pencil: ['.......##', '......###', '.....###.', '....###..', '...###...', '..###....', '.##......', '##.......'],
+      line: ['..##.......', '.#..#......', '#....#....#', '.....#...#.', '......#.#..', '.......#...'],
+      smile: ['..#..#..', '..#..#..', '........', '#......#', '.#....#.', '..####..'],
+      meh: ['.##..##.', '........', '........', '........', '..####..'],
+      wink: ['..#.....', '..#..##.', '........', '........', '.######.', '......#.'],
+      wow: ['..#..#..', '..#..#..', '........', '...##...', '..#..#..', '...##...'],
+      sleepy: ['.##..##.', '........', '........', '#......#', '.######.'],
+    };
+    const fillers = ['smile', 'meh', 'wink', 'wow', 'sleepy'];
+    const N = 24;
+    const ringPath = (() => {
+      let d = '';
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2);
+        if (r >= 9.7 && r < 10.75) d += `M${x} ${y}h1v1h-1z`;
+      }
+      return d;
+    })();
+    const svgFor = (name) => {
+      const rows = glyphs[name] || glyphs.smile;
+      const w = Math.max(...rows.map((r) => r.length));
+      const ox = Math.floor((N - w) / 2);
+      const oy = Math.floor((N - rows.length) / 2);
+      let d = ringPath;
+      rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') d += `M${ox + x} ${oy + y}h1v1h-1z`; }));
+      return `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true"><path d="${d}"/></svg>`;
+    };
+    const build = (li, icon, label) => {
+      li.innerHTML = '<span class="coin__side" style="--k:3"></span><span class="coin__side" style="--k:2"></span><span class="coin__side" style="--k:1"></span>'
+        + `<span class="coin__face">${svgFor(icon)}</span>` + (label ? `<b class="coin__label">${label}</b>` : '');
+    };
+
+    // main coins from the HTML; pink filler coins made here
+    const mains = [...pile.querySelectorAll('.coin--main')];
+    mains.forEach((li) => {
+      const label = li.textContent.trim();
+      li.setAttribute('aria-label', label);
+      build(li, li.dataset.icon, label);
+    });
+    const fill = parseInt(pile.dataset.fill, 10) || 30;
+    const extras = Array.from({ length: fill }, (_, i) => {
+      const li = document.createElement('li');
+      li.className = 'coin';
+      li.setAttribute('aria-hidden', 'true');
+      build(li, fillers[i % fillers.length]);
+      return li;
+    });
+    pile.prepend(...extras);   // fillers underneath, skills on top
+
+    // the list of names next to the bag lights up its coin
+    const light = (i, on) => { mains[i].classList.toggle('is-on', on); list.children[i].firstChild.classList.toggle('is-on', on); };
+    mains.forEach((li, i) => {
+      const item = document.createElement('li');
+      item.innerHTML = `<button type="button">${li.getAttribute('aria-label')}</button>`;
+      list.append(item);
+      const btn = item.firstChild;
+      btn.addEventListener('mouseenter', () => light(i, true));
+      btn.addEventListener('mouseleave', () => light(i, false));
+      btn.addEventListener('focus', () => light(i, true));
+      btn.addEventListener('blur', () => light(i, false));
+      li.addEventListener('mouseenter', () => btn.classList.add('is-on'));
+      li.addEventListener('mouseleave', () => btn.classList.remove('is-on'));
+    });
+
+    // pile the coins up: fillers everywhere, skill coins spread on top
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const scatter = () => {
+      const cols = 6;
+      extras.forEach((li, i) => {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const rows = Math.ceil(extras.length / cols);
+        li.style.cssText = `--x:${((c + 0.5) / cols) * 100 + rnd(-6, 6)}%;--y:${((r + 0.5) / rows) * 100 + rnd(-6, 6)}%;`
+          + `--rx:${rnd(-55, 55)}deg;--ry:${rnd(-55, 55)}deg;--rz:${rnd(0, 360)}deg;--z:${rnd(-60, 0)}px;--delay:${Math.round(rnd(0, 500))}ms`;
+      });
+      const mc = 3;
+      const mr = Math.ceil(mains.length / mc);
+      mains.forEach((li, i) => {
+        const c = i % mc;
+        const r = Math.floor(i / mc);
+        li.style.cssText = `--x:${((c + 0.5) / mc) * 100 + rnd(-7, 7)}%;--y:${((r + 0.5) / mr) * 100 + rnd(-5, 5)}%;`
+          + `--rx:${rnd(-25, 25)}deg;--ry:${rnd(-25, 25)}deg;--rz:${rnd(-30, 30)}deg;--z:${rnd(10, 40)}px;--delay:${Math.round(450 + i * 60)}ms`;
+      });
+    };
+    scatter();
+    const pour = () => pack.classList.add('is-in');
+    if (still) pour();
+    else {
+      const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { pour(); io.disconnect(); } }, { threshold: 0.35 });
+      io.observe(pack);
+    }
+    let busy = false;
+    const shake = (e) => {
+      if (e && e.target.closest('.coin--main')) return;
+      if (still || busy) return;
+      busy = true;
+      bag.classList.add('is-shaking');
+      pack.classList.remove('is-in');
+      setTimeout(() => { scatter(); pour(); bag.classList.remove('is-shaking'); busy = false; }, 650);
+    };
+    bag.addEventListener('click', shake);
+    bag.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shake(); } });
   }
 
   // =========================================================
@@ -583,7 +741,7 @@
   const drop = document.getElementById('drop');
   if (drop) {
     const fontsReady = document.fonts
-      ? Promise.all([document.fonts.load('700 100px "Josefin Sans"'), document.fonts.ready]).catch(() => {})
+      ? Promise.all([document.fonts.load('400 100px "Bodoni Moda"'), document.fonts.ready]).catch(() => {})
       : Promise.resolve();
     fontsReady.then(() => initDrop(drop));
   }
@@ -601,10 +759,10 @@
     const fitWord = () => {
       word.style.fontSize = '';
       const pad = parseFloat(getComputedStyle(hero.querySelector('.drop__top')).paddingLeft) || 24;
-      const target = hero.clientWidth - pad * 2;
+      const target = (hero.clientWidth - pad * 2) * 0.8;
       const size = parseFloat(getComputedStyle(word).fontSize);
       const w = chars.reduce((s, c) => s + c.getBoundingClientRect().width, 0);
-      word.style.fontSize = `${Math.min(size * (target / w), hero.clientHeight * 0.62, 640)}px`;
+      word.style.fontSize = `${Math.min(size * (target / w), hero.clientHeight * 0.36, 300)}px`;
     };
 
     // Where each letter really starts (top of the glyph, not the line box)
@@ -628,6 +786,7 @@
     };
 
     const placeFace = (boxes) => {
+      if (face && face.closest('.hero-tomato')) { face.classList.add('is-ready'); return; }   // eyes live on the tomato
       const o = boxes.find((b) => b.el.classList.contains('ch--face'));
       if (!o || !face) return;
       const size = parseFloat(getComputedStyle(word).fontSize);
@@ -645,8 +804,8 @@
         const dx = e.clientX - (r.left + r.width / 2);
         const dy = e.clientY - (r.top + r.height / 2);
         const a = Math.atan2(dy, dx);
-        const d = Math.min(1, Math.hypot(dx, dy) / 300) * 0.06;
-        eyes.forEach((b) => { b.style.transform = `translate(${Math.cos(a) * d}em, ${Math.sin(a) * d}em)`; });
+        const d = Math.min(1, Math.hypot(dx, dy) / 400) * 3.2;   // how far the pupils roll (cqw)
+        eyes.forEach((b) => { b.style.setProperty('--ex', `${Math.cos(a) * d}cqw`); b.style.setProperty('--ey', `${Math.sin(a) * d}cqw`); });
       });
     }
 
@@ -685,15 +844,14 @@
         Bodies.rectangle(W + t / 2, H / 2 - 1000, t, H + 4000, { isStatic: true }),
         Bodies.rectangle(W / 2, H + t / 2, W + t * 2, t, { isStatic: true }),
       ];
-      boxes.forEach((b) => {
-        const w = Math.max(6, b.right - b.left - 4);
-        const h = H + t - b.top;
-        statics.push(Bodies.rectangle((b.left + b.right) / 2, b.top + h / 2, w, h, {
-          isStatic: true,
-          chamfer: b.round ? { radius: [w * 0.45, w * 0.45, 0, 0] } : undefined,
-          friction: 0.6,
-        }));
-      });
+      // no colliders on the letters: keywords fall straight through "Portfolio"
+      // the tomato is round and solid too, so keywords can land on it
+      const tom = hero.querySelector('.hero-tomato .tomato');
+      if (tom) {
+        const r = tom.getBoundingClientRect();
+        const h = hero.getBoundingClientRect();
+        statics.push(Bodies.circle(r.left - h.left + r.width / 2, r.top - h.top + r.height / 2, r.width * 0.36, { isStatic: true, friction: 0.5 }));
+      }
       Composite.add(engine.world, statics);
     };
     buildStatics();

@@ -7,20 +7,20 @@
   <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Archivo:wdth,wght@62..125,400..900&family=Fredoka:wght@500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="about">
 <div class="frame">
 
   <header class="nav">
-    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <a href="index.html" class="nav__logo">JoeyChu<span class="nav__dot" aria-hidden="true"></span></a>
     <nav class="nav__links" id="navLinks">
       <a href="about.html" data-nav="about">About</a>
       <a href="work.html" data-nav="work">Work</a>
       <a href="contact.html" data-nav="contact">Contact</a>
     </nav>
-    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <a href="contact.html" class="nav__cta">Contact me <svg class="ico"><use href="#i-arrow"/></svg></a>
     <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
@@ -28,7 +28,7 @@
     <section class="about-head">
       <div>
         <p class="crumbs"><a href="index.html">Home</a> / About</p>
-        <h1 class="page-title">about me</h1>
+        <h1 class="page-title">about me<span class="tomato tomato--title" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></h1>
       </div>
       <p class="about-head__hint">Click a paper to bring it forward ✦</p>
     </section>
@@ -94,7 +94,6 @@
                   <p class="idcard__field">position<b>Digital Media student</b></p>
                   <p class="idcard__field">school<b>RMIT University</b></p>
                 </div>
-                <img src="asset/avatar.jpg" alt="Portrait of Bao Chau">
               </div>
               <p class="idcard__sign">Bao Chau</p>
               <div class="idcard__code"></div>
@@ -102,10 +101,12 @@
           </div>
         </article>
 
-        <article class="note note--sticky">
-          <div class="sticky">
-            <p><b>5</b> disciplines<br><b>7</b> projects<br>making since <b>2024</b></p>
-          </div>
+        <!-- polaroid of me, its own paper so it can come forward and be seen properly -->
+        <article class="note note--photo">
+          <figure class="polaroid">
+            <img src="asset/avatar.jpg" alt="Portrait of Bao Chau">
+            <figcaption>that's me ✿</figcaption>
+          </figure>
         </article>
 
         <a class="note note--stamp" href="contact.html"><span class="stamp">say<br>hi!<small>contact ↗</small></span></a>
@@ -115,26 +116,45 @@
 
     <!-- SKILLS: icons burst out when you scroll here, then circle around.
          To add one: copy an <li class="skill">. Icons live in asset/. -->
+    <!-- SKILLS: a bag of pixel coins. The main coins (one per skill) turn green when you hover them.
+         To add a skill: copy an <li class="coin coin--main">. data-icon picks the pixel drawing
+         (ps, ai, blender, figma, davinci, code, face, film, book, drop, pencil, line). Extra pink filler
+         coins are added by main.js — change data-fill to have more or fewer. Click the bag to shake it. -->
     <section class="skills" id="skills" aria-labelledby="skillsTitle">
-      <div class="skills__center">
+      <div class="skills__intro">
         <p class="crumbs">What I work with</p>
         <h2 class="skills__title" id="skillsTitle">skills</h2>
-        <p class="skills__sub">Tools and crafts I use to tell stories.</p>
+        <p class="skills__sub">Tools and crafts I use to tell stories, minted as pixel coins. Hover the coins to find them.</p>
+        <ul class="skills__list" id="skillsList"></ul>
       </div>
-      <ul class="skills__orbit" id="skillsOrbit">
-        <li class="skill skill--icon"><img src="asset/Pts.svg" alt=""><span>Photoshop</span></li>
-        <li class="skill skill--word" style="--c: var(--green)">Character design</li>
-        <li class="skill skill--icon"><img src="asset/Ai.svg" alt=""><span>Illustrator</span></li>
-        <li class="skill skill--word" style="--c: var(--red)">2D animation</li>
-        <li class="skill skill--icon"><img src="asset/blender.svg" alt=""><span>Blender</span></li>
-        <li class="skill skill--word" style="--c: var(--yellow)">Storytelling</li>
-        <li class="skill skill--icon"><img src="asset/davinci.svg" alt=""><span>DaVinci Resolve</span></li>
-        <li class="skill skill--word" style="--c: var(--sky)">Watercolor</li>
-        <li class="skill skill--icon"><img src="asset/Figma.svg" alt=""><span>Figma</span></li>
-        <li class="skill skill--word" style="--c: var(--pink)">Digital art</li>
-        <li class="skill skill--icon"><img src="asset/VS.svg" alt=""><span>VS Code</span></li>
-        <li class="skill skill--word" style="--c: var(--blue)">Line art</li>
-      </ul>
+
+      <div class="pack" id="pack">
+        <div class="pack__card">
+          <img class="pack__face" src="asset/avatar.jpg" alt="">
+          <p class="pack__name"><b>SKILL<br>COINS</b><small>kit no.01 · digital media</small></p>
+          <span class="pack__ver">V.2025</span>
+          <p class="pack__spec">Coins ×12 - Pixel minted - 100% handmade</p>
+        </div>
+        <div class="pack__bag" role="button" tabindex="0" aria-label="Bag of skill coins. Press to shake it.">
+          <ul class="pack__coins" id="coins" data-fill="34">
+            <li class="coin coin--main" data-icon="ps">Photoshop</li>
+            <li class="coin coin--main" data-icon="ai">Illustrator</li>
+            <li class="coin coin--main" data-icon="blender">Blender</li>
+            <li class="coin coin--main" data-icon="figma">Figma</li>
+            <li class="coin coin--main" data-icon="davinci">DaVinci Resolve</li>
+            <li class="coin coin--main" data-icon="code">VS Code</li>
+            <li class="coin coin--main" data-icon="face">Character design</li>
+            <li class="coin coin--main" data-icon="film">2D animation</li>
+            <li class="coin coin--main" data-icon="book">Storytelling</li>
+            <li class="coin coin--main" data-icon="drop">Watercolor</li>
+            <li class="coin coin--main" data-icon="pencil">Digital art</li>
+            <li class="coin coin--main" data-icon="line">Line art</li>
+          </ul>
+          <span class="pack__film" aria-hidden="true"></span>
+          <span class="pack__seal" aria-hidden="true"></span>
+          <span class="pack__sticker" aria-hidden="true">JOEYCHU</span>
+        </div>
+      </div>
     </section>
 
     <nav class="row pager">
@@ -145,7 +165,7 @@
 
   <footer class="foot">
     <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
-    <span class="foot__line"></span>
+    <span class="foot__line"><span class="tomato tomato--foot" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></span>
     <span>2025</span>
   </footer>
 </div>

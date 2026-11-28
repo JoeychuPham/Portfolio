@@ -7,56 +7,84 @@
   <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Archivo:wdth,wght@62..125,400..900&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="contact">
 <div class="frame">
 
   <header class="nav">
-    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <a href="index.html" class="nav__logo">JoeyChu<span class="nav__dot" aria-hidden="true"></span></a>
     <nav class="nav__links" id="navLinks">
       <a href="about.html" data-nav="about">About</a>
       <a href="work.html" data-nav="work">Work</a>
       <a href="contact.html" data-nav="contact">Contact</a>
     </nav>
-    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <a href="contact.html" class="nav__cta">Contact me <svg class="ico"><use href="#i-arrow"/></svg></a>
     <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
   <main>
-    <section class="row contact">
-      <div class="cell contact__text">
+    <section class="street">
+      <div class="street__text">
         <p class="crumbs"><a href="index.html">Home</a> / Contact</p>
         <h1 class="page-title">let’s talk</h1>
-        <p style="color:var(--ink-2);margin-top:24px;max-width:440px;">Open to collaborations, freelance illustration and animation projects. Say hi on any of these:</p>
-        <div class="contact__links">
-          <a href="https://www.facebook.com/joeychu.2025" target="_blank" rel="noopener"><svg class="ico"><use href="#i-facebook"/></svg>Facebook<span>joeychu.2025</span></a>
-          <a href="https://www.instagram.com/baochau196?igsh=MXNibW0yYnhjZmdvaw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener"><svg class="ico"><use href="#i-instagram"/></svg>Instagram<span>@baochau196</span></a>
-          <!-- TODO: replace with your real email (both the href and the label) -->
-          <a href="mailto:your-email@gmail.com"><svg class="ico"><use href="#i-mail"/></svg>Email<span>your-email@gmail.com</span></a>
+        <p class="street__lead">Open to collaborations, freelance illustration and animation projects. Hover a light to say hi.</p>
+      </div>
+
+      <!-- A flat, line-drawn street pole. Every size is in em, so the whole drawing scales with
+           .street__scene's font-size. The three lamps are links: hover one and it lights up. -->
+      <div class="street__scene" id="signal">
+        <span class="pole" aria-hidden="true">
+          <span class="pole__clamp" style="--y: 12em"></span>
+          <span class="pole__clamp" style="--y: 23em"></span>
+          <span class="pole__clamp" style="--y: 44em"></span>
+          <span class="pole__hazard"></span>
+          <span class="pole__sticker">joeychu ✿</span>
+        </span>
+
+        <span class="rod" style="--x: 21em; --y: 23.6em; --w: 13em" aria-hidden="true"></span>
+        <span class="mirror" aria-hidden="true"><span class="mirror__glass"><span class="mirror__text">say hi!</span></span></span>
+
+        <a class="sign-top" href="mailto:your-email@gmail.com"><b>CONTACT ME</b><span class="sign-top__star">HI!</span></a>
+
+        <span class="rod" style="--x: 15em; --y: 44.6em; --w: 19em" aria-hidden="true"></span>
+        <span class="sign-arrow" aria-hidden="true"><span class="sign-arrow__run"><span>SAY HI · INSTAGRAM · FACEBOOK · GMAIL · </span><span>SAY HI · INSTAGRAM · FACEBOOK · GMAIL · </span></span></span>
+
+        <span class="rod" style="--x: 38em; --y: 20em; --w: 6em" aria-hidden="true"></span>
+        <span class="rod" style="--x: 38em; --y: 41em; --w: 6em" aria-hidden="true"></span>
+        <div class="signal">
+          <!-- TODO: put your real email in the mailto below (and the sign + the list) -->
+            <a class="lamp" data-lamp="ig" style="--on: #ea3a2a; --icon: var(--i-ig)" href="https://www.instagram.com/baochau196?igsh=MXNibW0yYnhjZmdvaw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener" aria-label="Instagram @baochau196">
+              <span class="lamp__hood" aria-hidden="true"></span>
+              <span class="lamp__lens"><i class="lamp__led"></i></span>
+              <span class="lamp__tag">Instagram</span>
+            </a>
+            <a class="lamp" data-lamp="fb" style="--on: #ffb340; --icon: var(--i-fb)" href="https://www.facebook.com/joeychu.2025" target="_blank" rel="noopener" aria-label="Facebook joeychu.2025">
+              <span class="lamp__hood" aria-hidden="true"></span>
+              <span class="lamp__lens"><i class="lamp__led"></i></span>
+              <span class="lamp__tag">Facebook</span>
+            </a>
+            <a class="lamp" data-lamp="mail" style="--on: #4d8c37; --icon: var(--i-mail)" href="mailto:your-email@gmail.com" aria-label="Email">
+              <span class="lamp__hood" aria-hidden="true"></span>
+              <span class="lamp__lens"><i class="lamp__led"></i></span>
+              <span class="lamp__tag">Gmail</span>
+            </a>
         </div>
       </div>
-      <div class="cell contact__chat dots">
-        <div class="win win--green chat">
-          <div class="win__bar"><span>‹ Live Chat</span><span class="win__ctrl"><i>_</i><i>□</i><i>×</i></span></div>
-          <div class="chat__body">
-            <p class="chat__date">Today</p>
-            <p class="bubble bubble--in">hi! i’m joey 👋</p>
-            <p class="bubble bubble--in">i draw, animate and make interactive stories.</p>
-            <p class="bubble bubble--out">can we work together?</p>
-            <p class="bubble bubble--in">yes!! send me a message on facebook, instagram or email ✿</p>
-            <p class="bubble bubble--in typing"><i></i><i></i><i></i></p>
-          </div>
-          <div class="chat__input"><span>Type your message…</span><svg class="ico"><use href="#i-send"/></svg></div>
-        </div>
-      </div>
+
+      <ul class="street__info">
+        <li><span>Studying</span>Digital Media · RMIT University</li>
+        <li><span>Instagram</span><a data-lamp="ig" href="https://www.instagram.com/baochau196?igsh=MXNibW0yYnhjZmdvaw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener"><i style="--on: #ea3a2a"></i>@baochau196</a></li>
+        <li><span>Facebook</span><a data-lamp="fb" href="https://www.facebook.com/joeychu.2025" target="_blank" rel="noopener"><i style="--on: #ffc21a"></i>joeychu.2025</a></li>
+        <li><span>Email</span><a data-lamp="mail" href="mailto:your-email@gmail.com"><i style="--on: #4d8c37"></i>your-email@gmail.com</a></li>
+      </ul>
     </section>
   </main>
 
   <footer class="foot">
     <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
-    <span class="foot__line"></span>
+    <span class="foot__line"><span class="tomato tomato--foot" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></span>
     <span>2025</span>
   </footer>
 </div>

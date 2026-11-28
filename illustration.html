@@ -7,63 +7,131 @@
   <meta name="description" content="Portfolio of Bao Chau (JoeyChu), Digital Media student at RMIT University.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Josefin+Sans:wght@100;200;300;700&family=Caveat:wght@500;600;700&family=Rubik+Doodle+Shadow&family=Silkscreen&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="work">
 <div class="frame">
 
   <header class="nav">
-    <a href="index.html" class="nav__logo">JOEYCHU</a>
+    <a href="index.html" class="nav__logo">JoeyChu<span class="nav__dot" aria-hidden="true"></span></a>
     <nav class="nav__links" id="navLinks">
       <a href="about.html" data-nav="about">About</a>
       <a href="work.html" data-nav="work">Work</a>
       <a href="contact.html" data-nav="contact">Contact</a>
     </nav>
-    <a href="contact.html" class="circle-btn" aria-label="Contact"><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <a href="contact.html" class="nav__cta">Contact me <svg class="ico"><use href="#i-arrow"/></svg></a>
     <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
   <main>
-    <section class="deck-page">
-    <header class="ph ">
+    <section class="ring-page">
+    <header class="ph">
       <div>
         <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 01</p>
         <h1 class="page-title">illustration</h1>
       </div>
-      <p class="ph__hint">Hover to fan the cards · click one to see it full screen</p>
+      <p class="ph__hint">Hover a piece to open it out · drag sideways · click to see the full art</p>
     </header>
-      <div class="deck-frame">
-        <div class="deck-bar"><span>Original characters</span><b>ILLUSTRATION ⑤</b><span>Landscapes</span></div>
-        <div class="deck" id="deck">
-          <article class="card" id="oc1" data-item="oc1" data-group="illu" data-title="Original character 01" data-slides="asset/OC1.PNG" style="--pos: 50% 22%; --c: #f7b9dc" tabindex="0" role="button" aria-label="Open Original character 01">
-            <div class="card__img"><img src="asset/OC1.PNG" alt="Original character 01" loading="lazy"></div>
-            <p class="card__label">Original character 01</p>
-            <div class="info"><h2>Original character 01</h2><p class="meta">Illustration · 2024—25</p><p>From the Original Character series, painted digitally.</p></div>
-          </article>
-          <article class="card" id="land1" data-item="land1" data-group="illu" data-title="Landscape 01" data-slides="asset/land1.PNG" style="--pos: 50% 50%; --c: #e8382c" tabindex="0" role="button" aria-label="Open Landscape 01">
-            <div class="card__img"><img src="asset/land1.PNG" alt="Landscape 01" loading="lazy"></div>
-            <p class="card__label">Landscape 01</p>
-            <div class="info"><h2>Landscape 01</h2><p class="meta">Illustration · 2025</p><p>From the Landscape series, painted digitally.</p></div>
-          </article>
-          <article class="card" id="oc2" data-item="oc2" data-group="illu" data-title="Original character 02" data-slides="asset/OC2.PNG" style="--pos: 50% 25%; --c: #1f7a3a" tabindex="0" role="button" aria-label="Open Original character 02">
-            <div class="card__img"><img src="asset/OC2.PNG" alt="Original character 02" loading="lazy"></div>
-            <p class="card__label">Original character 02</p>
-            <div class="info"><h2>Original character 02</h2><p class="meta">Illustration · 2024—25</p><p>From the Original Character series, painted digitally.</p></div>
-          </article>
-          <article class="card" id="land2" data-item="land2" data-group="illu" data-title="Landscape 02" data-slides="asset/land2.PNG" style="--pos: 50% 50%; --c: #1d5cf0" tabindex="0" role="button" aria-label="Open Landscape 02">
-            <div class="card__img"><img src="asset/land2.PNG" alt="Landscape 02" loading="lazy"></div>
-            <p class="card__label">Landscape 02</p>
-            <div class="info"><h2>Landscape 02</h2><p class="meta">Illustration · 2025</p><p>From the Landscape series, painted digitally.</p></div>
-          </article>
-          <article class="card" id="oc3" data-item="oc3" data-group="illu" data-title="Original character 03" data-slides="asset/OC3.PNG" style="--pos: 50% 25%; --c: #f9e322" tabindex="0" role="button" aria-label="Open Original character 03">
-            <div class="card__img"><img src="asset/OC3.PNG" alt="Original character 03" loading="lazy"></div>
-            <p class="card__label">Original character 03</p>
-            <div class="info"><h2>Original character 03</h2><p class="meta">Illustration · 2024—25</p><p>From the Original Character series, painted digitally.</p></div>
-          </article>
+      <!-- Two rows: colour and line art. To add a piece, copy a <figure class="photo"> into the right row
+           (new id + data-item; keep data-group the same as its row). Every card is the same size. -->
+      <div class="fan-row">
+        <div class="fan-row__head"><h2>Colour</h2><span>17 pieces</span></div>
+        <div class="fan" data-fan>
+          <div class="fan__track">
+            <figure class="photo" id="oc1" data-item="oc1" data-group="colour" data-title="Crimson Oath" data-slides="asset/OC1.PNG" tabindex="0" role="button" aria-label="Open Crimson Oath">
+              <img src="asset/OC1.PNG" alt="Crimson Oath" loading="lazy">
+              <div class="info"><h2>Crimson Oath</h2><p class="meta">Illustration · 2024—25</p><p>A knight in red armour and her black sword. From the Original Character series.</p></div>
+            </figure>
+            <figure class="photo" id="land1" data-item="land1" data-group="colour" data-title="Sheep Hill" data-slides="asset/land1.PNG" tabindex="0" role="button" aria-label="Open Sheep Hill">
+              <img src="asset/land1.PNG" alt="Sheep Hill" loading="lazy">
+              <div class="info"><h2>Sheep Hill</h2><p class="meta">Illustration · 2025</p><p>Big clouds over a hill of grazing sheep. From the Landscape series.</p></div>
+            </figure>
+            <figure class="photo" id="oc2" data-item="oc2" data-group="colour" data-title="Duelist in the Shade" data-slides="asset/OC2.PNG" tabindex="0" role="button" aria-label="Open Duelist in the Shade">
+              <img src="asset/OC2.PNG" alt="Duelist in the Shade" loading="lazy">
+              <div class="info"><h2>Duelist in the Shade</h2><p class="meta">Illustration · 2024—25</p><p>A swordsman resting under the leaves. From the Original Character series.</p></div>
+            </figure>
+            <figure class="photo" id="land2" data-item="land2" data-group="colour" data-title="Laundry Day" data-slides="asset/land2.PNG" tabindex="0" role="button" aria-label="Open Laundry Day">
+              <img src="asset/land2.PNG" alt="Laundry Day" loading="lazy">
+              <div class="info"><h2>Laundry Day</h2><p class="meta">Illustration · 2025</p><p>Washing on a line at the top of a windy hill. From the Landscape series.</p></div>
+            </figure>
+            <figure class="photo" id="illu01" data-item="illu01" data-group="colour" data-title="Gallery sickness" data-slides="asset/illu01.jpg" tabindex="0" role="button" aria-label="Open Gallery sickness">
+              <img src="asset/illu01.jpg" alt="Gallery sickness" loading="lazy">
+              <div class="info"><h2>Gallery sickness</h2><p class="meta">Illustration</p><p>A red room of swirling frames, and someone who has had too much of it.</p></div>
+            </figure>
+            <figure class="photo" id="illu02" data-item="illu02" data-group="colour" data-title="Blue splash" data-slides="asset/illu02.jpg" tabindex="0" role="button" aria-label="Open Blue splash">
+              <img src="asset/illu02.jpg" alt="Blue splash" loading="lazy">
+              <div class="info"><h2>Blue splash</h2><p class="meta">Illustration · 2024</p><p>Yellow, blue and an eye patch. Dated 13.09.24.</p></div>
+            </figure>
+            <figure class="photo" id="illu05" data-item="illu05" data-group="colour" data-title="7-Twele" data-slides="asset/illu05.jpg" tabindex="0" role="button" aria-label="Open 7-Twele">
+              <img src="asset/illu05.jpg" alt="7-Twele" loading="lazy">
+              <div class="info"><h2>7-Twele</h2><p class="meta">Background painting</p><p>A convenience store front painted as a scene background.</p></div>
+            </figure>
+            <figure class="photo" id="illu06" data-item="illu06" data-group="colour" data-title="Overflow" data-slides="asset/illu06.jpg" tabindex="0" role="button" aria-label="Open Overflow">
+              <img src="asset/illu06.jpg" alt="Overflow" loading="lazy">
+              <div class="info"><h2>Overflow</h2><p class="meta">Illustration</p><p>Green on red: a face that can’t hold it in.</p></div>
+            </figure>
+            <figure class="photo" id="illu07" data-item="illu07" data-group="colour" data-title="Seaside crossing" data-slides="asset/illu07.jpg" tabindex="0" role="button" aria-label="Open Seaside crossing">
+              <img src="asset/illu07.jpg" alt="Seaside crossing" loading="lazy">
+              <div class="info"><h2>Seaside crossing</h2><p class="meta">Illustration · 2026</p><p>A little car at a railway crossing by the sea. Dated 27.07.26.</p></div>
+            </figure>
+            <figure class="photo" id="illu08" data-item="illu08" data-group="colour" data-title="Hourglass" data-slides="asset/illu08.jpg" tabindex="0" role="button" aria-label="Open Hourglass">
+              <img src="asset/illu08.jpg" alt="Hourglass" loading="lazy">
+              <div class="info"><h2>Hourglass</h2><p class="meta">Illustration</p><p>Drowning in a glass bulb that drips into the frames below.</p></div>
+            </figure>
+            <figure class="photo" id="illu09" data-item="illu09" data-group="colour" data-title="Butchers" data-slides="asset/illu09.jpg" tabindex="0" role="button" aria-label="Open Butchers">
+              <img src="asset/illu09.jpg" alt="Butchers" loading="lazy">
+              <div class="info"><h2>Butchers</h2><p class="meta">Illustration · 2026</p><p>Collaboration with DôLa. Dated 04.06.26.</p></div>
+            </figure>
+            <figure class="photo" id="illu10" data-item="illu10" data-group="colour" data-title="Midnight snack" data-slides="asset/illu10.jpg" tabindex="0" role="button" aria-label="Open Midnight snack">
+              <img src="asset/illu10.jpg" alt="Midnight snack" loading="lazy">
+              <div class="info"><h2>Midnight snack</h2><p class="meta">Illustration · 2026</p><p>Fridge light, toast and ketchup. Dated 23.06.26.</p></div>
+            </figure>
+            <figure class="photo" id="illu11" data-item="illu11" data-group="colour" data-title="Studio flood" data-slides="asset/illu11.jpg" tabindex="0" role="button" aria-label="Open Studio flood">
+              <img src="asset/illu11.jpg" alt="Studio flood" loading="lazy">
+              <div class="info"><h2>Studio flood</h2><p class="meta">Illustration</p><p>Still painting while the room fills with green.</p></div>
+            </figure>
+            <figure class="photo" id="illu12" data-item="illu12" data-group="colour" data-title="Exhale" data-slides="asset/illu12.jpg" tabindex="0" role="button" aria-label="Open Exhale">
+              <img src="asset/illu12.jpg" alt="Exhale" loading="lazy">
+              <div class="info"><h2>Exhale</h2><p class="meta">Illustration</p><p>Breathing green into red frames along a gallery wall.</p></div>
+            </figure>
+            <figure class="photo" id="illu13" data-item="illu13" data-group="colour" data-title="Tomato.exe" data-slides="asset/illu13.jpg" tabindex="0" role="button" aria-label="Open Tomato.exe">
+              <img src="asset/illu13.jpg" alt="Tomato.exe" loading="lazy">
+              <div class="info"><h2>Tomato.exe</h2><p class="meta">Illustration · 2026</p><p>Character sheet in retro windows. Dated 30.10.26.</p></div>
+            </figure>
+            <figure class="photo" id="illu14" data-item="illu14" data-group="colour" data-title="Tomato study" data-slides="asset/illu14.jpg" tabindex="0" role="button" aria-label="Open Tomato study">
+              <img src="asset/illu14.jpg" alt="Tomato study" loading="lazy">
+              <div class="info"><h2>Tomato study</h2><p class="meta">Illustration · 2025</p><p>Quick painted study. Dated 9.6.25.</p></div>
+            </figure>
+            <figure class="photo" id="illu15" data-item="illu15" data-group="colour" data-title="Iris" data-slides="asset/illu15.jpg" tabindex="0" role="button" aria-label="Open Iris">
+              <img src="asset/illu15.jpg" alt="Iris" loading="lazy">
+              <div class="info"><h2>Iris</h2><p class="meta">Illustration</p><p>A potted iris, and slime on the head.</p></div>
+            </figure>
+          </div>
         </div>
-        <div class="deck-bar deck-bar--foot"><span>2024—25</span><b>CLICK A CARD</b><span>Digital painting</span></div>
+        <p class="fan__cap" aria-live="polite"></p>
       </div>
+      <div class="fan-row">
+        <div class="fan-row__head"><h2>Line art</h2><span>03 pieces</span></div>
+        <div class="fan" data-fan>
+          <div class="fan__track">
+            <figure class="photo" id="oc3" data-item="oc3" data-group="line" data-title="Fangs" data-slides="asset/OC3.PNG" tabindex="0" role="button" aria-label="Open Fangs">
+              <img src="asset/OC3.PNG" alt="Fangs" loading="lazy">
+              <div class="info"><h2>Fangs</h2><p class="meta">Illustration · 2024—25</p><p>Inked line art: a white-haired grin with red eyes. From the Original Character series.</p></div>
+            </figure>
+            <figure class="photo" id="illu03" data-item="illu03" data-group="line" data-title="Conveyor" data-slides="asset/illu03.jpg" tabindex="0" role="button" aria-label="Open Conveyor">
+              <img src="asset/illu03.jpg" alt="Conveyor" loading="lazy">
+              <div class="info"><h2>Conveyor</h2><p class="meta">Illustration</p><p>Line drawing: blank canvases rolling past on belts, one green drip.</p></div>
+            </figure>
+            <figure class="photo" id="illu04" data-item="illu04" data-group="line" data-title="Eye patch sketch" data-slides="asset/illu04.jpg" tabindex="0" role="button" aria-label="Open Eye patch sketch">
+              <img src="asset/illu04.jpg" alt="Eye patch sketch" loading="lazy">
+              <div class="info"><h2>Eye patch sketch</h2><p class="meta">Illustration · 2024</p><p>Line portrait study. Dated 8.9.24.</p></div>
+            </figure>
+          </div>
+        </div>
+        <p class="fan__cap" aria-live="polite"></p>
+      </div>
+      <p class="ring__note">Original characters, landscapes &amp; stories · 2024—26</p>
     </section>
     <nav class="row pager">
       <a class="cell" href="work.html"><span class="small-caps"><svg class="ico"><use href="#i-left"/></svg> Previous</span><strong>all work</strong></a>
@@ -73,7 +141,7 @@
 
   <footer class="foot">
     <div class="foot__name"><span>Bao Chau</span>JoeyChu</div>
-    <span class="foot__line"></span>
+    <span class="foot__line"><span class="tomato tomato--foot" aria-hidden="true"><span class="tomato__body"><i class="tomato__leaf"></i></span></span></span>
     <span>2025</span>
   </footer>
 </div>
