@@ -716,7 +716,7 @@
 
     let items = [], album = '', palette = '', slots = [], ticks = [];
     let N = 0, M = 0, pos = 0, target = 0, shown = -1;
-    let VW = 0, VH = 0, W = 0, H = 0, P = 0, S = 0, BASE = 0, PERS = 0, YC = 0, FW = 0, HT = 0, D0 = 0, RB = 0, END = 0, DPR = 1;
+    let VW = 0, VH = 0, W = 0, H = 0, P = 0, S = 0, BASE = 0, PERS = 0, YC = 0, FW = 0, CAMX = 0, YAW = 0, NARROW = false, HT = 0, D0 = 0, RB = 0, END = 0, DPR = 1;
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
     let raf = 0, isOpen = false, detailOn = false, busy = false, cur = 0, outSlot = -1, opener = null;
     let snapT = 0, lastDir = 1;
@@ -753,7 +753,23 @@
       YC = -H * 0.12;            // pieces hang a little above the middle, like eye level
       D0 = BASE + 3.2 * S;     // where the bend starts
       RB = Math.max(W, H * 0.8) * 1.5;   // how sharp it turns
+      CAMX = 0; YAW = 0;
+      // phones: every print on the left wall, you stand near the right wall looking a little left,
+      // and the hall bends harder, so the left wall turns to face you and the prints read big
+      NARROW = VW <= 760;
+      if (NARROW) {
+        W = VW * 0.62;
+        P = Math.min(H * 0.82, VW * 1.1);
+        S = P * 1.22;
+        CAMX = W * 0.5;
+        YAW = -16;
+        BASE = P * 0.72;
+        YC = -H * 0.1;
+        D0 = BASE + 1.4 * S;
+        RB = W * 1.6;
+      }
       END = D0 + RB * 2.2;
+      slots.forEach((sl, j) => { sl.side = NARROW ? 'l' : SIDES[j % SIDES.length]; });
       FW = Math.max(4, P * 0.028);   // frame moulding width
     };
 
@@ -764,7 +780,7 @@
     const slope = (d) => (d > D0 ? (d - D0) / RB : 0);
     let ca = 1, sa = 0, cb = 1, sb = 0;
     const cam = (x, y, z) => {
-      x += bend(-z);
+      x += bend(-z) - CAMX;
       const z1 = z - PERS;
       const x2 = x * ca + z1 * sa;
       const z2 = -x * sa + z1 * ca;
@@ -794,7 +810,7 @@
     // surfaces get a little darker the deeper they are, like light falling off down a hall
     const shade = (c, t) => { const [r0, g0, b0] = RGB[c], k = t * 0.07; return `rgb(${Math.round(r0 * (1 - k))},${Math.round(g0 * (1 - k))},${Math.round(b0 * (1 - k * 1.2))})`; };
     const drawHall = () => {
-      ca = Math.cos(look.x * RAD); sa = Math.sin(look.x * RAD);
+      ca = Math.cos((look.x + YAW) * RAD); sa = Math.sin((look.x + YAW) * RAD);
       cb = Math.cos(look.y * RAD); sb = Math.sin(look.y * RAD);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.fillStyle = WALL;
