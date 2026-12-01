@@ -764,7 +764,7 @@
         P = Math.min(H * 0.82, VW * 1.1);
         S = P * 1.22;
         BASE = P * 0.42;
-        YAW = -46;
+        YAW = -60;                     // turned to face the left wall: its lines run nearly level
         CX = VW * 0.16;
         YC = -H * 0.1;
         D0 = BASE + 1.6 * S;
@@ -772,6 +772,12 @@
       }
       END = D0 + RB * 2.2;
       slots.forEach((sl, j) => { sl.side = NARROW ? 'l' : SIDES[j % SIDES.length]; });
+      if (NARROW) {
+        // place the picture so the nearest print sits just left of centre
+        const yr = YAW * RAD, x = -W - CAMX, z1 = -BASE - PERS;
+        const x2 = x * Math.cos(yr) + z1 * Math.sin(yr), d = -(-x * Math.sin(yr) + z1 * Math.cos(yr));
+        CX = VW * 0.46 - (x2 * PERS) / d;
+      }
       FW = Math.max(4, P * 0.028);   // frame moulding width
     };
 
