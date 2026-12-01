@@ -758,15 +758,16 @@
       // and the hall bends harder, so the left wall turns to face you and the prints read big
       NARROW = VW <= 760;
       if (NARROW) {
-        W = VW * 0.8;                  // a wider hall, and you stand right over by the right wall,
-        CAMX = W * 0.85;               // so the left wall is far enough away to see the prints face-on
+        PERS = VH * 1.2;               // a longer lens: lines slope less
+        W = VW * 0.95;                 // a wider hall, and you stand right over by the right wall,
+        CAMX = W * 0.88;               // so the left wall is far enough away to see the prints face-on
         P = Math.min(H * 0.82, VW * 1.1);
         S = P * 1.22;
-        BASE = P * 0.55;
-        YAW = -38;
-        CX = VW * 0.4;
+        BASE = P * 0.42;
+        YAW = -46;
+        CX = VW * 0.16;
         YC = -H * 0.1;
-        D0 = BASE + 1.4 * S;
+        D0 = BASE + 1.6 * S;
         RB = W * 1.6;
       }
       END = D0 + RB * 2.2;
