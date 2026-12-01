@@ -761,22 +761,22 @@
         PERS = VH * 1.2;               // a longer lens: lines slope less
         W = VW * 0.95;                 // a wider hall, and you stand right over by the right wall,
         CAMX = W * 0.88;               // so the left wall is far enough away to see the prints face-on
-        P = Math.min(H * 0.98, VW * 1.3);   // bigger prints on phones
+        P = Math.min(H * 1.1, VW * 1.5);    // bigger prints on phones
         S = P * 1.18;
         BASE = P * 0.42;
         YAW = -66;                     // turned to face the left wall: its lines run nearly level
         CX = VW * 0.16;
-        YC = -H * 0.17;
+        YC = -H * 0.24;
         D0 = BASE + 1.6 * S;
         RB = W * 1.6;
       }
       END = D0 + RB * 2.2;
       slots.forEach((sl, j) => { sl.side = NARROW ? 'l' : SIDES[j % SIDES.length]; });
       if (NARROW) {
-        // place the picture so the nearest print sits just left of centre
-        const yr = YAW * RAD, x = -W - CAMX, z1 = -BASE - PERS;
+        // place the picture so the nearest print starts right at the left edge of the screen
+        const yr = YAW * RAD, x = -W - CAMX, z1 = -BASE + P / 2 + P * 0.03 - PERS;
         const x2 = x * Math.cos(yr) + z1 * Math.sin(yr), d = -(-x * Math.sin(yr) + z1 * Math.cos(yr));
-        CX = VW * 0.46 - (x2 * PERS) / d;
+        CX = VW * 0.05 - (x2 * PERS) / d;
       }
       FW = Math.max(4, P * 0.028);   // frame moulding width
     };
@@ -1257,7 +1257,7 @@
     });
     window.addEventListener('pointermove', (e) => {
       if (!isOpen) return;
-      const k = detailOn ? 0.3 : 1;
+      const k = e.pointerType === 'mouse' ? (detailOn ? 0.3 : 1) : 0;
       look.tx = (e.clientX / window.innerWidth - 0.5) * 2 * 8 * k;
       look.ty = -(e.clientY / window.innerHeight - 0.5) * 2 * 5 * k;
       if (!detailOn && e.pointerType === 'mouse') {
