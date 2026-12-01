@@ -705,6 +705,8 @@
     const hdImg = hd.querySelector('img');
     const SIDES = ['r', 'l'];
     const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const LITE = !finePointer || window.innerWidth <= 760;   // phones/tablets: cheaper drawing
+    let moving = false;                                        // true while the hall is sliding
     const focusTo = (el) => { if (finePointer && el) el.focus({ preventScroll: true }); };
     const range = $('corRange');
     let ranging = false;
@@ -738,7 +740,7 @@
 
     const layout = () => {
       VW = view.clientWidth; VH = view.clientHeight;
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      DPR = Math.min(window.devicePixelRatio || 1, LITE ? 1.5 : 2);
       cvs.width = Math.round(VW * DPR); cvs.height = Math.round(VH * DPR);
       PERS = Math.max(560, VH * 0.95);
       H = VH * 0.5;
@@ -879,7 +881,7 @@
         const [x, y] = scr(q);
         if (x < cx) { cx = x; cy = y; cd = q[2]; }
       }
-      if (cx < Infinity) {
+      if (cx < Infinity && !LITE) {
         // a soft shadow pooling behind the corner gives it depth
         const rr = Math.max(80, (H * PERS) / cd);
         ctx.save();
@@ -892,7 +894,8 @@
         ctx.fillStyle = sh;
         ctx.fillRect(-rr, -rr, rr * 2, rr * 2);
         ctx.restore();
-        // and only the bit right in the corner goes slightly soft
+        // and only the bit right in the corner goes slightly soft (skipped mid-slide: it copies the canvas)
+        if (!moving) {
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(cx + rr * 0.2, cy, rr * 0.45, rr * 0.9, 0, 0, Math.PI * 2);
@@ -900,6 +903,7 @@
         ctx.filter = "blur(1.4px)";
         ctx.drawImage(cvs, 0, 0, VW, VH);
         ctx.restore();
+        }
       }
       ctx.globalAlpha = 1;
     };
@@ -943,13 +947,22 @@
         ctx.globalAlpha = o;
         // frame moulding with a soft shadow on the wall
         if (!pathOf(quadPts(xw, h + fw, fl, fr))) continue;
-        ctx.save();
-        ctx.shadowColor = `rgba(40,30,20,${(0.32 + s.lift * 0.2).toFixed(2)})`;
-        ctx.shadowBlur = (16 + s.lift * 18) * k;
-        ctx.shadowOffsetY = (10 + s.lift * 10) * k;
-        ctx.fillStyle = '#2a2420';
-        ctx.fill();
-        ctx.restore();
+        if (LITE) {
+          ctx.save(); ctx.translate(0, 8 * k);
+          pathOf(quadPts(xw, h + fw, fl, fr));
+          ctx.fillStyle = 'rgba(40,30,20,.14)'; ctx.fill();
+          ctx.restore();
+          pathOf(quadPts(xw, h + fw, fl, fr));
+          ctx.fillStyle = '#2a2420'; ctx.fill();
+        } else {
+          ctx.save();
+          ctx.shadowColor = `rgba(40,30,20,${(0.32 + s.lift * 0.2).toFixed(2)})`;
+          ctx.shadowBlur = (16 + s.lift * 18) * k;
+          ctx.shadowOffsetY = (10 + s.lift * 10) * k;
+          ctx.fillStyle = '#2a2420';
+          ctx.fill();
+          ctx.restore();
+        }
         const frameP = pathOf(quadPts(xw, h + fw, fl, fr));
         // a thin mat, then the print
         const [ml, mr] = edges(h);
@@ -961,14 +974,15 @@
         let box = null;
         if (img && img.complete && img.naturalWidth) {
           const a = proj(xw, YC - e, il), b = proj(xw, YC - e, ir);
-          const n = Math.max(4, Math.min(36, Math.round(Math.abs(b[0] - a[0]) / 8)));
+          const cell = (LITE ? 14 : 8) * (moving ? 2 : 1);
+          const n = Math.max(3, Math.min(36, Math.round(Math.abs(b[0] - a[0]) / cell)));
           const iw = img.naturalWidth, ih = img.naturalHeight;
           // clip to the print so the edges stay clean, then lay each strip down as a sheared slice
           ctx.save();
           pathOf(quadPts(xw, e, il, ir));
           ctx.clip();
           // a small grid of cells, each one mapped flat: close enough to true perspective
-          const m = Math.max(2, Math.min(8, Math.round(n / 5)));
+          const m = Math.max(2, Math.min(LITE ? 4 : 8, Math.round(n / 5)));
           const g = [];
           for (let t = 0; t <= n; t++) {
             const z = lerp(il, ir, t / n), col = [];
@@ -1056,8 +1070,9 @@
 
     const frame = () => {
       raf = 0;
-      pos += (target - pos) * (reduce ? 1 : 0.1);
+      pos += (target - pos) * (reduce ? 1 : 0.16);
       if (Math.abs(target - pos) < 0.0008) pos = target;
+      moving = pos !== target || !!drag;
       look.x += (look.tx - look.x) * 0.08;
       look.y += (look.ty - look.y) * 0.08;
       if (Math.abs(look.tx - look.x) < 0.01) look.x = look.tx;
