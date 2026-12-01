@@ -716,7 +716,7 @@
 
     let items = [], album = '', palette = '', slots = [], ticks = [];
     let N = 0, M = 0, pos = 0, target = 0, shown = -1;
-    let VW = 0, VH = 0, W = 0, H = 0, P = 0, S = 0, BASE = 0, PERS = 0, YC = 0, FW = 0, CAMX = 0, YAW = 0, NARROW = false, HT = 0, D0 = 0, RB = 0, END = 0, DPR = 1;
+    let VW = 0, VH = 0, W = 0, H = 0, P = 0, S = 0, BASE = 0, PERS = 0, YC = 0, FW = 0, CAMX = 0, YAW = 0, CX = 0, NARROW = false, HT = 0, D0 = 0, RB = 0, END = 0, DPR = 1;
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
     let raf = 0, isOpen = false, detailOn = false, busy = false, cur = 0, outSlot = -1, opener = null;
     let snapT = 0, lastDir = 1;
@@ -753,17 +753,18 @@
       YC = -H * 0.12;            // pieces hang a little above the middle, like eye level
       D0 = BASE + 3.2 * S;     // where the bend starts
       RB = Math.max(W, H * 0.8) * 1.5;   // how sharp it turns
-      CAMX = 0; YAW = 0;
+      CAMX = 0; YAW = 0; CX = VW / 2;   // CX: where straight ahead lands on screen
       // phones: every print on the left wall, you stand near the right wall looking a little left,
       // and the hall bends harder, so the left wall turns to face you and the prints read big
       NARROW = VW <= 760;
       if (NARROW) {
-        W = VW * 0.62;
+        W = VW * 0.8;                  // a wider hall, and you stand right over by the right wall,
+        CAMX = W * 0.85;               // so the left wall is far enough away to see the prints face-on
         P = Math.min(H * 0.82, VW * 1.1);
         S = P * 1.22;
-        CAMX = W * 0.5;
-        YAW = -16;
-        BASE = P * 0.72;
+        BASE = P * 0.55;
+        YAW = -38;
+        CX = VW * 0.4;
         YC = -H * 0.1;
         D0 = BASE + 1.4 * S;
         RB = W * 1.6;
@@ -787,14 +788,14 @@
       return [x2, y * cb - z2 * sb, -(y * sb + z2 * cb)];   // x, y, depth in front of the eye
     };
     const NEARD = 12;
-    const scr = (q) => [W + (q[0] * PERS) / q[2], H + (q[1] * PERS) / q[2]];
+    const scr = (q) => [CX + (q[0] * PERS) / q[2], H + (q[1] * PERS) / q[2]];
     const seg = (a, b) => {
       let [x1, y1, d1] = a, [x2, y2, d2] = b;
       if (d1 < NEARD && d2 < NEARD) return;
       if (d1 < NEARD) { const t = (NEARD - d1) / (d2 - d1); x1 += (x2 - x1) * t; y1 += (y2 - y1) * t; d1 = NEARD; }
       if (d2 < NEARD) { const t = (NEARD - d2) / (d1 - d2); x2 += (x1 - x2) * t; y2 += (y1 - y2) * t; d2 = NEARD; }
-      ctx.moveTo(W + (x1 * PERS) / d1, H + (y1 * PERS) / d1);
-      ctx.lineTo(W + (x2 * PERS) / d2, H + (y2 * PERS) / d2);
+      ctx.moveTo(CX + (x1 * PERS) / d1, H + (y1 * PERS) / d1);
+      ctx.lineTo(CX + (x2 * PERS) / d2, H + (y2 * PERS) / d2);
     };
     const fillQuad = (pts, color) => {
       const p = pts.map((q) => cam(q[0], q[1], q[2]));
