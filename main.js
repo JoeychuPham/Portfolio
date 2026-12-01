@@ -763,7 +763,7 @@
         PERS = VH * 1.2;               // a longer lens: lines slope less
         W = VW * 0.95;                 // a wider hall, and you stand right over by the right wall,
         CAMX = W * 0.88;               // so the left wall is far enough away to see the prints face-on
-        P = Math.min(H * 1.5, VW * 1.45);   // bigger prints on phones
+        P = Math.min(H * 1.36, VW * 1.32);  // big prints on phones
         S = P * 1.18;
         BASE = P * 0.42;
         YAW = -66;                     // turned to face the left wall: its lines run nearly level
@@ -872,16 +872,16 @@
         }
         ctx.stroke();
       }
-      drawPieces();
       // find the hidden corner: where the inner (right) wall turns out of sight
       let cx = Infinity, cy = H, cd = 0;
+      cornerD = Infinity;
       for (let d = D0; d <= END; d += S / 4) {
         const q = cam(W, 0, -d);
         if (q[2] < NEARD) continue;
         const [x, y] = scr(q);
-        if (x < cx) { cx = x; cy = y; cd = q[2]; }
+        if (x < cx) { cx = x; cy = y; cd = q[2]; cornerD = d; }
       }
-      if (cx < Infinity && !LITE) {
+      if (cx < Infinity && !LITE) {   // under the prints, so it never smudges them
         // a soft shadow pooling behind the corner gives it depth
         const rr = Math.max(80, (H * PERS) / cd);
         ctx.save();
@@ -894,17 +894,8 @@
         ctx.fillStyle = sh;
         ctx.fillRect(-rr, -rr, rr * 2, rr * 2);
         ctx.restore();
-        // and only the bit right in the corner goes slightly soft (skipped mid-slide: it copies the canvas)
-        if (!moving) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(cx + rr * 0.2, cy, rr * 0.45, rr * 0.9, 0, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.filter = "blur(1.4px)";
-        ctx.drawImage(cvs, 0, 0, VW, VH);
-        ctx.restore();
-        }
       }
+      drawPieces();
       ctx.globalAlpha = 1;
     };
 
@@ -913,6 +904,7 @@
     // A wall is a vertical plane, so a print can be drawn as thin vertical strips,
     // each one scaled for its own depth: that gives true perspective in plain 2D.
     const imgs = [];
+    let cornerD = Infinity;   // depth where the inner (right) wall turns out of sight
     let hits = [], hover = -1;
     const proj = (x, y, z) => { const q = cam(x, y, z); return q[2] < NEARD ? null : scr(q); };
     const lerp = (a, b, t) => a + (b - a) * t;
@@ -933,7 +925,9 @@
       for (const { s, j, rel } of order) {
         if (detailOn && j === outSlot) continue;        // it is off the wall right now
         const zc = -BASE - rel * S;
-        const o = rel < 0 ? Math.max(0, 1 + rel * 1.8) : fog(zc);
+        let o = rel < 0 ? Math.max(0, 1 + rel * 1.8) : fog(zc);
+        // prints on the inner wall slip behind the corner: fade them before they would show through it
+        if (s.side === 'r' && cornerD < Infinity) o *= clamp((cornerD - (-zc + P / 2)) / (P * 0.6), 0, 1);
         if (o < 0.02) continue;
         const left = s.side === 'l';
         const xw = (left ? -1 : 1) * (W - 2 - s.lift * Math.min(44, W * 0.09));   // hover: comes off the wall
@@ -944,7 +938,7 @@
         const c = cam(xw, YC, zc);
         if (c[2] < NEARD) continue;
         const k = PERS / c[2];
-        ctx.globalAlpha = o;
+        ctx.globalAlpha = 1;
         // frame moulding with a soft shadow on the wall
         if (!pathOf(quadPts(xw, h + fw, fl, fr))) continue;
         if (LITE) {
@@ -1039,6 +1033,14 @@
             ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tx, ty, tw, 28, 14) : ctx.rect(tx, ty, tw, 28); ctx.fill();
             ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText('Click to view', tx + 12, ty + 14.5);
             ctx.restore();
+          }
+        }
+        if (o < 0.995) {
+          const ev = h + fw + P * 0.14, [vl, vr] = edges(h + fw + P * 0.03);
+          if (pathOf([[xw, YC - ev, vl], [xw, YC - ev, vr], [xw, YC + ev, vr], [xw, YC + ev, vl]])) {
+            ctx.globalAlpha = 1 - o;
+            ctx.fillStyle = shade(WALL, clamp(-zc / END, 0, 1) * (left ? 1 : 0.8));
+            ctx.fill();
           }
         }
         ctx.globalAlpha = 1;
