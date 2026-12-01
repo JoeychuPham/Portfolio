@@ -761,7 +761,7 @@
         PERS = VH * 1.2;               // a longer lens: lines slope less
         W = VW * 0.95;                 // a wider hall, and you stand right over by the right wall,
         CAMX = W * 0.88;               // so the left wall is far enough away to see the prints face-on
-        P = Math.min(H * 1.3, VW * 1.8);    // bigger prints on phones
+        P = Math.min(H * 1.5, VW * 1.45);   // bigger prints on phones
         S = P * 1.18;
         BASE = P * 0.42;
         YAW = -66;                     // turned to face the left wall: its lines run nearly level
@@ -777,6 +777,10 @@
         const yr = YAW * RAD, x = -W - CAMX, z1 = -BASE + P / 2 + P * 0.03 - PERS;
         const x2 = x * Math.cos(yr) + z1 * Math.sin(yr), d = -(-x * Math.sin(yr) + z1 * Math.cos(yr));
         CX = VW * 0.05 - (x2 * PERS) / d;
+        // and hang it midway between the caption at the top and the title block at the bottom
+        const zc1 = -BASE - PERS, dc = -(-x * Math.sin(yr) + zc1 * Math.cos(yr));
+        const midY = (100 + (VH - 200)) / 2;
+        YC = ((midY - H) * dc) / PERS;
       }
       FW = Math.max(4, P * 0.028);   // frame moulding width
     };

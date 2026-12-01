@@ -3183,3 +3183,14 @@ body.is-mail { overflow: hidden; }
 /* close buttons: no square focus box from older Safari; a round ring only for keyboard users */
 #vClose:focus, #vDocClose:focus, #tvClose:focus, #sheetClose:focus, #mailClose:focus, .cor__close:focus { outline: none; }
 #vClose:focus-visible, #vDocClose:focus-visible, #tvClose:focus-visible, #mailClose:focus-visible { box-shadow: 0 0 0 2px currentColor; }
+/* phones: a smaller caption so the prints in the hall can be bigger */
+@media (max-width: 760px) {
+  .cor__top { padding-top: 14px; }
+  .cor__brand { font-size: 17px; }
+  .cor__sub { font-size: 10px; margin-top: 4px; }
+  .cor__close { width: 40px; height: 40px; }
+  .cor__now { bottom: 76px; }
+  .cor__count { font-size: 11px; }
+  .cor__title { font-size: clamp(28px, 8.5vw, 40px); margin: 6px 0 8px; }
+  .cor__meta { font-size: 10.5px; }
+}
