@@ -761,12 +761,12 @@
         PERS = VH * 1.2;               // a longer lens: lines slope less
         W = VW * 0.95;                 // a wider hall, and you stand right over by the right wall,
         CAMX = W * 0.88;               // so the left wall is far enough away to see the prints face-on
-        P = Math.min(H * 0.82, VW * 1.1);
-        S = P * 1.22;
+        P = Math.min(H * 0.98, VW * 1.3);   // bigger prints on phones
+        S = P * 1.18;
         BASE = P * 0.42;
-        YAW = -60;                     // turned to face the left wall: its lines run nearly level
+        YAW = -66;                     // turned to face the left wall: its lines run nearly level
         CX = VW * 0.16;
-        YC = -H * 0.1;
+        YC = -H * 0.17;
         D0 = BASE + 1.6 * S;
         RB = W * 1.6;
       }
