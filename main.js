@@ -417,14 +417,15 @@
       const W = track.clientWidth;
       const H = track.clientHeight;
       const narrow = W < 860;
-      const cx = narrow ? 0 : W * 0.15;
-      const cy = narrow ? H * 0.2 : H * 0.04;
+      // phones: the row runs sideways (a gentle slope) so it takes less height
+      const cx = narrow ? -W * 0.16 : W * 0.15;
+      const cy = narrow ? 0 : H * 0.04;
       // keep the two neighbours on each side fully inside the page: no disc gets cut by the edge
       const edge = 24, far = w * 0.72 * 0.5;
       const stepR = Math.max(0, Math.min(w * 0.5, (W / 2 - cx - edge - far) / 2));
-      const stepU = Math.max(0, Math.min(w * 0.24, (H / 2 + cy - edge - far) / 2));
+      const stepU = narrow ? w * 0.05 : Math.max(0, Math.min(w * 0.24, (H / 2 + cy - edge - far) / 2));
       const stepL = Math.max(0, Math.min(w * 0.42, (W / 2 + cx - edge - far) / 2));
-      const stepD = Math.max(0, Math.min(w * 0.3, (H / 2 - cy - edge - far) / 2));
+      const stepD = narrow ? w * 0.05 : Math.max(0, Math.min(w * 0.3, (H / 2 - cy - edge - far) / 2));
       discs.forEach((c, i) => {
         const o = i - index;
         const d = Math.abs(o);
@@ -704,7 +705,7 @@
 
     let items = [], album = '', palette = '', slots = [], ticks = [];
     let N = 0, M = 0, pos = 0, target = 0, shown = -1;
-    let VW = 0, VH = 0, W = 0, H = 0, P = 0, S = 0, BASE = 0, PERS = 0, YC = 0, HT = 0, D0 = 0, RB = 0, END = 0, DPR = 1;
+    let VW = 0, VH = 0, W = 0, H = 0, P = 0, S = 0, BASE = 0, PERS = 0, YC = 0, FW = 0, HT = 0, D0 = 0, RB = 0, END = 0, DPR = 1;
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
     let raf = 0, isOpen = false, detailOn = false, busy = false, cur = 0, outSlot = -1, opener = null;
     let snapT = 0, lastDir = 1;
@@ -742,15 +743,10 @@
       D0 = BASE + 3.2 * S;     // where the bend starts
       RB = Math.max(W, H * 0.8) * 1.5;   // how sharp it turns
       END = D0 + RB * 2.2;
-      view.style.perspective = `${PERS}px`;
-      slots.forEach((s) => {
-        s.el.style.width = s.el.style.height = `${P}px`;
-        s.el.style.margin = `${-P / 2}px 0 0 ${-P / 2}px`;
-        s.el.style.setProperty('--fw', `${Math.max(4, P * 0.028)}px`);   // frame moulding width
-      });
+      FW = Math.max(4, P * 0.028);   // frame moulding width
     };
 
-    // ---- the hall, drawn by hand: same camera maths as the CSS 3D pieces ----
+    // ---- the hall, drawn by hand ----
     // Far ahead the hall bends to the right, so you see the corner instead of a fade.
     // bend(d): how far the hall has drifted right at depth d (d = -z)
     const bend = (d) => (d > D0 ? ((d - D0) * (d - D0)) / (2 * RB) : 0);
@@ -835,6 +831,7 @@
         }
         ctx.stroke();
       }
+      drawPieces();
       // find the hidden corner: where the inner (right) wall turns out of sight
       let cx = Infinity, cy = H, cd = 0;
       for (let d = D0; d <= END; d += S / 4) {
@@ -868,12 +865,144 @@
       ctx.globalAlpha = 1;
     };
 
-    const pieceTf = (side, z) => {
-      const d = -z;
-      const turn = Math.atan(slope(d)) / RAD;   // the wall turns with the bend
-      const x = (side === 'l' ? -W + 1 : W - 1) + bend(d);
-      return `translate3d(${x}px,${YC}px,${z}px) rotateY(${(-turn).toFixed(2)}deg) rotateY(${side === 'l' ? 90 : -90}deg) translateZ(var(--lift, 0px))`;
+    // ---- the pieces, painted on the same canvas as the hall ----
+    // No CSS 3D: every browser (iPhone Safari included) draws them the same way.
+    // A wall is a vertical plane, so a print can be drawn as thin vertical strips,
+    // each one scaled for its own depth: that gives true perspective in plain 2D.
+    const imgs = [];
+    let hits = [], hover = -1;
+    const proj = (x, y, z) => { const q = cam(x, y, z); return q[2] < NEARD ? null : scr(q); };
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const quadPts = (xw, e, zl, zr) => [[xw, YC - e, zl], [xw, YC - e, zr], [xw, YC + e, zr], [xw, YC + e, zl]];
+    const pathOf = (pts) => {
+      const p = pts.map((q) => proj(q[0], q[1], q[2]));
+      if (p.some((q) => !q)) return null;
+      ctx.beginPath();
+      p.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+      ctx.closePath();
+      return p;
     };
+    const drawPieces = () => {
+      hits = [];
+      const order = slots.map((s, j) => ({ s, j, rel: relOf(j, pos) }))
+        .filter((o) => o.rel > -0.9)
+        .sort((a, b) => b.rel - a.rel);                 // far first, near last
+      for (const { s, j, rel } of order) {
+        if (detailOn && j === outSlot) continue;        // it is off the wall right now
+        const zc = -BASE - rel * S;
+        const o = rel < 0 ? Math.max(0, 1 + rel * 1.8) : fog(zc);
+        if (o < 0.02) continue;
+        const left = s.side === 'l';
+        const xw = (left ? -1 : 1) * (W - 2 - s.lift * Math.min(44, W * 0.09));   // hover: comes off the wall
+        const h = P / 2, fw = FW;
+        // the print's left edge: near end on the left wall, far end on the right wall
+        const edges = (e) => (left ? [zc + e, zc - e] : [zc - e, zc + e]);
+        const [fl, fr] = edges(h + fw);
+        const c = cam(xw, YC, zc);
+        if (c[2] < NEARD) continue;
+        const k = PERS / c[2];
+        ctx.globalAlpha = o;
+        // frame moulding with a soft shadow on the wall
+        if (!pathOf(quadPts(xw, h + fw, fl, fr))) continue;
+        ctx.save();
+        ctx.shadowColor = `rgba(40,30,20,${(0.32 + s.lift * 0.2).toFixed(2)})`;
+        ctx.shadowBlur = (16 + s.lift * 18) * k;
+        ctx.shadowOffsetY = (10 + s.lift * 10) * k;
+        ctx.fillStyle = '#2a2420';
+        ctx.fill();
+        ctx.restore();
+        const frameP = pathOf(quadPts(xw, h + fw, fl, fr));
+        // a thin mat, then the print
+        const [ml, mr] = edges(h);
+        pathOf(quadPts(xw, h, ml, mr));
+        ctx.fillStyle = '#fbfaf7'; ctx.fill();
+        const e = h * 0.965;
+        const [il, ir] = edges(e);
+        const img = imgs[s.idx];
+        let box = null;
+        if (img && img.complete && img.naturalWidth) {
+          const a = proj(xw, YC - e, il), b = proj(xw, YC - e, ir);
+          const n = Math.max(4, Math.min(36, Math.round(Math.abs(b[0] - a[0]) / 8)));
+          const iw = img.naturalWidth, ih = img.naturalHeight;
+          // clip to the print so the edges stay clean, then lay each strip down as a sheared slice
+          ctx.save();
+          pathOf(quadPts(xw, e, il, ir));
+          ctx.clip();
+          // a small grid of cells, each one mapped flat: close enough to true perspective
+          const m = Math.max(2, Math.min(8, Math.round(n / 5)));
+          const g = [];
+          for (let t = 0; t <= n; t++) {
+            const z = lerp(il, ir, t / n), col = [];
+            for (let r = 0; r <= m; r++) col.push(proj(xw, YC - e + (2 * e * r) / m, z));
+            g.push(col);
+          }
+          const sw = iw / n, sh = ih / m;
+          for (let t = 0; t < n; t++) {
+            for (let r = 0; r < m; r++) {
+              const p00 = g[t][r], p10 = g[t + 1][r], p01 = g[t][r + 1];
+              ctx.setTransform(
+                DPR * (p10[0] - p00[0]) / sw, DPR * (p10[1] - p00[1]) / sw,
+                DPR * (p01[0] - p00[0]) / sh, DPR * (p01[1] - p00[1]) / sh,
+                DPR * p00[0], DPR * p00[1]);
+              const sx = t * sw, sy = r * sh;
+              const cw = Math.min(sw * 1.5, iw - sx), chh = Math.min(sh * 1.5, ih - sy);
+              ctx.drawImage(img, sx, sy, cw, chh, 0, 0, cw, chh);
+            }
+          }
+          ctx.restore();
+          const ps = [proj(xw, YC - e, il), proj(xw, YC - e, ir), proj(xw, YC + e, ir), proj(xw, YC + e, il)];
+          const xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]);
+          box = { left: Math.min(...xs), top: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+        }
+        // wall plaque under the frame, with the title on it
+        const it = items[s.idx];
+        const label = `${pad2(s.idx + 1)} — ${it.title}`.toUpperCase();
+        ctx.font = '500 11px "DM Mono", ui-monospace, monospace';
+        const lw = ctx.measureText(label).width + 18, lh = 22;
+        const kw = (P * 0.055) / lh;                        // world units per plaque unit
+        const dir = Math.sign(fr - fl);
+        const py = YC + h + fw + P * 0.06;
+        const p0 = proj(xw, py, fl), p1 = proj(xw, py, fl + dir * lw * kw), p3 = proj(xw, py + lh * kw, fl);
+        if (p0 && p1 && p3) {
+          ctx.save();
+          ctx.setTransform(DPR * (p1[0] - p0[0]) / lw, DPR * (p1[1] - p0[1]) / lw, DPR * (p3[0] - p0[0]) / lh, DPR * (p3[1] - p0[1]) / lh, DPR * p0[0], DPR * p0[1]);
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, lw, lh);
+          ctx.strokeStyle = 'rgba(27,27,27,.2)'; ctx.lineWidth = 1; ctx.strokeRect(0, 0, lw, lh);
+          ctx.fillStyle = '#1b1b1b'; ctx.textBaseline = 'middle'; ctx.fillText(label, 9, lh / 2 + 1);
+          ctx.restore();
+        }
+        // pointed at: outline + a little "click to view" tag
+        if (s.lift > 0.02 && frameP) {
+          ctx.beginPath(); frameP.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath();
+          ctx.strokeStyle = `rgba(27,27,27,${s.lift.toFixed(2)})`; ctx.lineWidth = 2; ctx.stroke();
+          const tag = proj(xw, YC - e, left ? ir : ir);
+          if (tag) {
+            ctx.save();
+            ctx.globalAlpha = o * s.lift;
+            ctx.font = '600 13px Inter, Arial, sans-serif';
+            const tw = ctx.measureText('Click to view').width + 24;
+            const tx = Math.max(8, tag[0] - tw - 8), ty = tag[1] + 10;
+            ctx.fillStyle = '#1b1b1b';
+            ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tx, ty, tw, 28, 14) : ctx.rect(tx, ty, tw, 28); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText('Click to view', tx + 12, ty + 14.5);
+            ctx.restore();
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (frameP && o > 0.5) hits.push({ j, poly: frameP, box, side: s.side });
+      }
+    };
+    const inPoly = (x, y, poly) => {
+      let inside = false;
+      for (let i = 0, k = poly.length - 1; i < poly.length; k = i++) {
+        const [xi, yi] = poly[i], [xk, yk] = poly[k];
+        if ((yi > y) !== (yk > y) && x < ((xk - xi) * (y - yi)) / (yk - yi) + xi) inside = !inside;
+      }
+      return inside;
+    };
+    const hitAt = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) if (inPoly(x, y, hits[i].poly)) return hits[i]; return null; };
+    const boxOf = (j) => { const h = hits.find((q) => q.j === j); return h && h.box ? h.box : null; };
+
     // pieces stay sharp until they slip round the corner
     const fog = (z) => clamp(1 - (-z - (D0 + RB * 0.55)) / (RB * 0.5), 0, 1);
 
@@ -894,24 +1023,18 @@
       look.y += (look.ty - look.y) * 0.08;
       if (Math.abs(look.tx - look.x) < 0.01) look.x = look.tx;
       if (Math.abs(look.ty - look.y) < 0.01) look.y = look.ty;
-      scene.style.transform = `translateZ(${PERS}px) rotateX(${look.y.toFixed(3)}deg) rotateY(${look.x.toFixed(3)}deg) translateZ(${-PERS}px)`;
-      drawHall();
-      slots.forEach((s, j) => {
-        const rel = relOf(j, pos);
-        const z = -BASE - rel * S;
-        s.el.style.transform = pieceTf(s.side, z);
-        const o = rel < 0 ? Math.max(0, 1 + rel * 1.8) : fog(z);
-        s.el.style.opacity = o.toFixed(3);
-        const blur = clamp((-z - D0 - RB * 0.35) / RB * 1.6, 0, 1.2);
-        s.el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : '';
-        s.el.style.visibility = o < 0.02 ? 'hidden' : '';
-        s.el.tabIndex = rel > -0.5 && rel < 2.5 ? 0 : -1;
-        s.el.classList.toggle('is-out', detailOn && j === outSlot);
+      // hover lift eases in and out
+      let lifting = false;
+      slots.forEach((sl, j) => {
+        const want = j === hover && !detailOn ? 1 : 0;
+        sl.lift += (want - sl.lift) * 0.18;
+        if (Math.abs(want - sl.lift) < 0.01) sl.lift = want; else lifting = true;
       });
+      drawHall();
       const i = mod(Math.round(pos), N);
       if (i !== shown) { shown = i; showNow(i); }
       // sleep when nothing moves
-      if (isOpen && (pos !== target || look.x !== look.tx || look.y !== look.ty || drag)) raf = requestAnimationFrame(frame);
+      if (isOpen && (pos !== target || look.x !== look.tx || look.y !== look.ty || drag || lifting)) raf = requestAnimationFrame(frame);
     };
     const kick = () => { if (isOpen && !raf) raf = requestAnimationFrame(frame); };
 
@@ -954,7 +1077,8 @@
       fill(cur);
       cor.classList.add('is-detail');
       const to = cardRest();
-      card.style.transform = flipFrom(s.el.querySelector('img').getBoundingClientRect(), to, s.side);
+      const from = boxOf(j) || { left: VW / 2, top: VH / 2, width: 10, height: 10 };
+      card.style.transform = flipFrom(from, to, s.side);
       void card.offsetWidth;
       card.style.transition = ''; card.style.transform = '';
       requestAnimationFrame(() => cor.classList.add('is-shown'));
@@ -971,7 +1095,9 @@
       const to = cardRest();
       void card.offsetWidth;
       card.style.transition = '';
-      if (s && rel > -0.4 && rel < 3) card.style.transform = flipFrom(s.el.querySelector('img').getBoundingClientRect(), to, s.side);
+      detailOn = false; drawHall(); detailOn = true;       // repaint once so its spot on the wall is known
+      const back = boxOf(outSlot);
+      if (s && back && rel > -0.4 && rel < 3) card.style.transform = flipFrom(back, to, s.side);
       else card.style.opacity = '0';
       setTimeout(() => {
         cor.classList.remove('is-detail');
@@ -1024,20 +1150,11 @@
       album = btn.dataset.title || '';
       palette = btn.dataset.palette || '';
       M = N * Math.max(2, Math.ceil(10 / N));   // enough frames to fill the hall
-      scene.querySelectorAll('.cor__piece').forEach((el) => el.remove());
+      imgs.length = 0;
+      items.forEach((it, i) => { const im = new Image(); im.decoding = 'async'; im.onload = kick; im.src = it.thumb; imgs[i] = im; });
       slots = [];
-      for (let j = 0; j < M; j++) {
-        const it = items[j % N];
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'cor__piece';
-        el.setAttribute('aria-label', `Open ${it.title}`);
-        el.innerHTML = `<img src="${it.thumb}" alt="" draggable="false" decoding="async"><span></span>`;
-        el.querySelector('span').textContent = `${pad2((j % N) + 1)} — ${it.title}`;
-        el.addEventListener('click', () => { if (!dragged) openDetail(j); });
-        scene.appendChild(el);
-        slots.push({ el, side: SIDES[j % SIDES.length] });
-      }
+      for (let j = 0; j < M; j++) slots.push({ idx: j % N, side: SIDES[j % SIDES.length], lift: 0 });
+      hover = -1;
       rail.innerHTML = '';
       ticks = items.map((it, i) => {
         const b = document.createElement('button');
@@ -1106,6 +1223,11 @@
       const k = detailOn ? 0.3 : 1;
       look.tx = (e.clientX / window.innerWidth - 0.5) * 2 * 8 * k;
       look.ty = -(e.clientY / window.innerHeight - 0.5) * 2 * 5 * k;
+      if (!detailOn && e.pointerType === 'mouse') {
+        const hit = hitAt(e.clientX, e.clientY);
+        const h = hit ? hit.j : -1;
+        if (h !== hover) { hover = h; view.style.cursor = h >= 0 ? 'pointer' : ''; }
+      }
       if (drag) {
         const dy = drag.y - e.clientY;
         if (Math.abs(dy) > 6) dragged = true;
@@ -1120,7 +1242,12 @@
       kick();
       setTimeout(() => { dragged = false; }, 0);
     });
-    cor.addEventListener('pointerleave', () => { look.tx = 0; look.ty = 0; kick(); });
+    cor.addEventListener('pointerleave', () => { look.tx = 0; look.ty = 0; hover = -1; kick(); });
+    view.addEventListener('click', (e) => {
+      if (dragged || detailOn) return;
+      const hit = hitAt(e.clientX, e.clientY);
+      if (hit) openDetail(hit.j);
+    });
 
     // the bar on the right: drag along it to travel, click a mark to jump
     let scrub = null;

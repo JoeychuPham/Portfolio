@@ -3093,3 +3093,54 @@ body.is-mail { overflow: hidden; }
 .cor__piece { padding: 1.8%; }
 .cor__glow { background: radial-gradient(120% 100% at 50% 50%, transparent 65%, rgba(60,48,36,.06) 100%); }
 .cor { background: #fbfaf7; }
+
+/* ---------- iPhone fixes ---------- */
+/* Safari before 16.2 has no color-mix(): give the folder plain colours */
+.album__back, .album__back::after { background: #e4e2dd; }
+.album__front {
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 6px no-repeat,
+    linear-gradient(#fcfbf8, #fcfbf8) 6px 6px / calc(100% - 12px) 6px no-repeat,
+    #faf8f3;
+}
+/* older Safari draws outlines square even on round things: use a ring shadow instead */
+.stamp { outline: 0; box-shadow: 0 0 0 6px var(--tomato); }
+
+/* ---------- ABOUT on phones: only the "about me" page and the photo ---------- */
+@media (max-width: 760px) {
+  .note--torn, .note--planner, .note--badge { display: none; }
+  .note--notebook { width: min(94%, 560px); }
+  .note--photo { width: min(78%, 360px); margin-top: 24px; }
+}
+/* the hall canvas sits outside the 3D layer, so Safari never sorts it in front of the pieces */
+.cor__hall { position: absolute; inset: 0; z-index: 0; }
+.cor__view { z-index: 1; }
+
+/* ANIMATION on phones: info, then a short sideways row of discs, then the arrows */
+@media (max-width: 860px) {
+  .discs { min-height: 0; grid-template-rows: auto auto auto; }
+  .discs__track { position: relative; inset: auto; height: clamp(260px, 70vw, 460px); margin-top: 8px; }
+  .disc { --size: min(56vw, 300px); top: 50%; }
+  .discs__nav { position: static; padding: 4px 0 26px; }
+}
+
+/* ---------- MIXED MEDIA: a shallow, open room that is all about the work ---------- */
+.gallery .ph { position: relative; padding-bottom: 10px; }
+.gallery .room {
+  --d: calc(var(--p) * 0.35);                 /* shallow room: the back wall fills most of the view */
+  height: clamp(520px, calc(100svh - 230px), 900px);
+}
+.gallery .wall--back { inset: 13%; }           /* = where a wall --d deep lands */
+.gallery .track, .gallery .bench, .gallery .floor-tape, .gallery .door, .gallery .outlet,
+.gallery .plaque, .gallery .exit-sign, .gallery .wall-label, .gallery .rope { display: none; }
+.gallery .art { --h: 74% !important; }
+.gallery .art figcaption { left: 50%; translate: -50% 0; }
+@media (max-width: 860px) {
+  .gallery .room { height: clamp(420px, 120vw, 640px); }
+  .gallery .wall--back { inset: 13%; }
+  .gallery .art { --h: 70% !important; }
+}
+.cor__close:focus { outline: none; }
+.cor__close:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
+/* phones: the rail just shows where you are (swipe to walk), so taps reach the prints under it */
+@media (max-width: 760px) { .cor__rail, .cor__rail * { pointer-events: none; } }
