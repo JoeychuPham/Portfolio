@@ -31,7 +31,6 @@
         <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 01</p>
         <h1 class="page-title">illustration</h1>
       </div>
-      <p class="ph__hint">Drag sideways and the middle piece turns to face you · hover to pull one out · click for the full art</p>
     </header>
       <!-- Three rows (illustration, background, line art), then project folders.
            Row: copy a <figure class="photo"> into it (new id + data-item; same data-group as its row).
@@ -117,10 +116,10 @@
         <p class="fan__cap" aria-live="polite"></p>
       </div>
       <div class="albums">
-        <div class="fan-row__head"><h2>Projects</h2><span>01 album · hover a folder to peek, click to open it</span></div>
+        <div class="fan-row__head"><h2>Projects</h2><span>01 album</span></div>
         <div class="albums__grid">
-        <div class="album-wrap" style="--f: #ff8a7a">
-          <button class="album" data-album="sick" data-title="Gallery sickness" aria-label="Open album Gallery sickness">
+        <div class="album-wrap" style="--f: var(--paper)">
+          <button class="album" data-album="sick" data-title="Gallery sickness" data-palette="Red &amp; neon green" aria-label="Open album Gallery sickness">
             <span class="album__art" aria-hidden="true">
               <span class="album__back"></span>
               <img class="album__peek" src="asset/illu01.jpg" alt="" loading="lazy">
@@ -131,12 +130,12 @@
             <span class="album__label"><span>06 pieces · red &amp; neon green</span></span>
           </button>
           <div class="album__items" hidden>
-            <div data-group="album-sick" data-title="Gallery sickness" data-slides="asset/illu01.jpg"><div class="info"><h2>Gallery sickness</h2><p class="meta">Illustration</p><p>A red room of swirling frames, and someone who has had too much of it.</p></div></div>
-            <div data-group="album-sick" data-title="Overflow" data-slides="asset/illu06.jpg"><div class="info"><h2>Overflow</h2><p class="meta">Illustration</p><p>Green on red: a face that can’t hold it in.</p></div></div>
-            <div data-group="album-sick" data-title="Exhale" data-slides="asset/illu12.jpg"><div class="info"><h2>Exhale</h2><p class="meta">Illustration</p><p>Breathing green into red frames along a gallery wall.</p></div></div>
-            <div data-group="album-sick" data-title="Hourglass" data-slides="asset/illu08.jpg"><div class="info"><h2>Hourglass</h2><p class="meta">Illustration</p><p>Drowning in a glass bulb that drips into the frames below.</p></div></div>
-            <div data-group="album-sick" data-title="Studio flood" data-slides="asset/illu11.jpg"><div class="info"><h2>Studio flood</h2><p class="meta">Illustration</p><p>Still painting while the room fills with green.</p></div></div>
-            <div data-group="album-sick" data-title="Iris" data-slides="asset/illu15.jpg"><div class="info"><h2>Iris</h2><p class="meta">Illustration</p><p>A potted iris, and slime on the head.</p></div></div>
+            <div data-group="album-sick" data-title="Gallery sickness" data-slides="asset/illu01.jpg" data-thumb="asset/thumbs/illu01.jpg"><div class="info"><h2>Gallery sickness</h2><p class="meta">Illustration</p><p>A red room of swirling frames, and someone who has had too much of it.</p></div></div>
+            <div data-group="album-sick" data-title="Overflow" data-slides="asset/illu06.jpg" data-thumb="asset/thumbs/illu06.jpg"><div class="info"><h2>Overflow</h2><p class="meta">Illustration</p><p>Green on red: a face that can’t hold it in.</p></div></div>
+            <div data-group="album-sick" data-title="Exhale" data-slides="asset/illu12.jpg" data-thumb="asset/thumbs/illu12.jpg"><div class="info"><h2>Exhale</h2><p class="meta">Illustration</p><p>Breathing green into red frames along a gallery wall.</p></div></div>
+            <div data-group="album-sick" data-title="Hourglass" data-slides="asset/illu08.jpg" data-thumb="asset/thumbs/illu08.jpg"><div class="info"><h2>Hourglass</h2><p class="meta">Illustration</p><p>Drowning in a glass bulb that drips into the frames below.</p></div></div>
+            <div data-group="album-sick" data-title="Studio flood" data-slides="asset/illu11.jpg" data-thumb="asset/thumbs/illu11.jpg"><div class="info"><h2>Studio flood</h2><p class="meta">Illustration</p><p>Still painting while the room fills with green.</p></div></div>
+            <div data-group="album-sick" data-title="Iris" data-slides="asset/illu15.jpg" data-thumb="asset/thumbs/illu15.jpg"><div class="info"><h2>Iris</h2><p class="meta">Illustration</p><p>A potted iris, and slime on the head.</p></div></div>
           </div>
         </div>
         </div>
@@ -163,9 +162,37 @@
   </div>
 </div>
 
-<div class="sheet" id="albumSheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-  <div class="sheet__top"><div><p class="sheet__kicker">Project · <span id="sheetCount"></span></p><h2 class="sheet__title" id="sheetTitle"></h2></div><button class="sheet__close" id="sheetClose">Close ×</button></div>
-  <div class="sheet__grid" id="sheetGrid"></div>
+<div class="cor" id="corridor" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Gallery corridor">
+  <div class="cor__view" id="corView">
+    <canvas class="cor__hall" id="corHall" aria-hidden="true"></canvas>
+    <div class="cor__scene" id="corScene"></div>
+  </div>
+  <div class="cor__glow" aria-hidden="true"></div>
+  <header class="cor__top">
+    <div><p class="cor__brand" id="corAlbum"></p><p class="cor__sub" id="corSub"></p></div>
+    <button class="cor__close" id="corClose" aria-label="Close gallery">×</button>
+  </header>
+  <div class="cor__now" aria-live="polite">
+    <p class="cor__count"><b id="corNum">01</b> / <span id="corTotal">01</span></p>
+    <h2 class="cor__title" id="corTitle"></h2>
+    <p class="cor__meta"><i></i><span id="corMeta"></span></p>
+  </div>
+  <nav class="cor__rail" id="corRail" aria-label="Pieces"></nav>
+  <div class="cor__detail" id="corDetail">
+    <div class="cor__card" id="corCard"><img src="" alt=""></div>
+    <aside class="cor__panel" id="corPanel">
+      <p class="cor__kick"><i></i><span id="cdKick"></span></p>
+      <h3 id="cdTitle"></h3>
+      <p class="cor__for" id="cdFor"></p>
+      <p class="cor__desc" id="cdDesc"></p>
+      <dl class="cor__rows" id="cdRows"></dl>
+      <div class="cor__acts">
+        <button class="cor__hdbtn" id="cdHd">Full screen <svg class="ico"><use href="#i-expand"/></svg></button>
+        <button class="cor__next" id="cdNext"><span>Next piece</span><b></b></button>
+      </div>
+    </aside>
+  </div>
+  <div class="cor__hd" id="corHd" aria-hidden="true"><img src="" alt=""><button>Close ×</button></div>
 </div>
 <div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Work viewer">
   <div class="viewer__top"><span id="vCount">01 / 01</span><button id="vClose">Close ×</button></div>

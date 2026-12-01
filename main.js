@@ -17,6 +17,7 @@
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/>',
     send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+    expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   };
   const sprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${
     Object.entries(icons).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')
@@ -105,6 +106,72 @@
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
   targets.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+
+  // ---------- Contact: write an email right on the page ----------
+  // Any [data-compose] link opens a little mail window. Sending goes through
+  // FormSubmit (formsubmit.co), which forwards the message to the inbox; if that
+  // fails the visitor's own mail app opens with everything filled in.
+  const mailbox = document.getElementById("mailbox");
+  if (mailbox) {
+    const form = document.getElementById("mailForm");
+    const status = document.getElementById("mailStatus");
+    const sendBtn = form.querySelector(".mailbox__send");
+    const to = form.dataset.to;
+    let opener = null;
+    const openMail = (e) => {
+      e.preventDefault();
+      opener = e.currentTarget;
+      status.textContent = "";
+      mailbox.classList.add("is-open");
+      mailbox.setAttribute("aria-hidden", "false");
+      document.body.classList.add("is-mail");
+      setTimeout(() => form.elements.name.focus({ preventScroll: true }), 60);
+    };
+    const closeMail = () => {
+      mailbox.classList.remove("is-open");
+      mailbox.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-mail");
+      if (opener) opener.focus({ preventScroll: true });
+    };
+    document.querySelectorAll("[data-compose]").forEach((a) => a.addEventListener("click", openMail));
+    document.getElementById("mailClose").addEventListener("click", closeMail);
+    mailbox.addEventListener("click", (e) => { if (e.target === mailbox) closeMail(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && mailbox.classList.contains("is-open")) closeMail(); });
+    const viaMailApp = (d) => {
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(`${d.message}
+
+— ${d.name} (${d.email})`)}`;
+    };
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      if (form.elements._honey.value) return;   // a bot filled the hidden field
+      const d = {
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        subject: form.elements.subject.value.trim() || "Hello from your portfolio",
+        message: form.elements.message.value.trim(),
+      };
+      sendBtn.disabled = true;
+      status.textContent = "Sending…";
+      fetch(`https://formsubmit.co/ajax/${to}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ name: d.name, email: d.email, _replyto: d.email, _subject: d.subject, message: d.message, _template: "box", _captcha: "false" }),
+      })
+        .then((r) => r.json().then((j) => { if (!r.ok || String(j.success) !== "true") throw new Error(j.message || "failed"); }))
+        .then(() => {
+          status.textContent = "Sent! Thanks — I'll write back soon.";
+          form.reset();
+          setTimeout(closeMail, 1800);
+        })
+        .catch(() => {
+          status.textContent = "Couldn't send from here, so your mail app is opening instead.";
+          viaMailApp(d);
+        })
+        .finally(() => { sendBtn.disabled = false; });
+    });
+  }
 
   // ---------- Contact: traffic-light lamps ----------
   // Hovering a lamp (or its row in the list) lights it up. While nobody is
@@ -352,14 +419,20 @@
       const narrow = W < 860;
       const cx = narrow ? 0 : W * 0.15;
       const cy = narrow ? H * 0.2 : H * 0.04;
+      // keep the two neighbours on each side fully inside the page: no disc gets cut by the edge
+      const edge = 24, far = w * 0.72 * 0.5;
+      const stepR = Math.max(0, Math.min(w * 0.5, (W / 2 - cx - edge - far) / 2));
+      const stepU = Math.max(0, Math.min(w * 0.24, (H / 2 + cy - edge - far) / 2));
+      const stepL = Math.max(0, Math.min(w * 0.42, (W / 2 + cx - edge - far) / 2));
+      const stepD = Math.max(0, Math.min(w * 0.3, (H / 2 - cy - edge - far) / 2));
       discs.forEach((c, i) => {
         const o = i - index;
         const d = Math.abs(o);
-        const x = cx + (o > 0 ? o * w * 0.5 : o * w * 0.42);
-        const y = cy - (o > 0 ? o * w * 0.24 : o * w * 0.3);
-        const s = 1 - Math.min(d, 3) * 0.14;
+        const x = cx + (o > 0 ? o * stepR : o * stepL);
+        const y = cy - (o > 0 ? o * stepU : o * stepD);
+        const s = d < 1 ? 1.06 : 0.8 - (Math.min(d, 3) - 1) * 0.12;
         c.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${-d * 120}px) rotateX(12deg) rotateY(-18deg) rotateZ(-5deg) scale(${s})`;
-        c.style.opacity = d > 3 ? 0 : o < 0 ? 0.5 : 1;
+        c.style.opacity = d > 2 ? 0 : o < 0 ? 0.5 / d : 1 - (d - 1) * 0.35;
         c.style.zIndex = 100 - d;
         c.classList.toggle('is-active', o === 0);
         c.setAttribute('aria-label', (o === 0 ? 'Play ' : 'Show ') + c.dataset.title);
@@ -603,43 +676,492 @@
     requestAnimationFrame(() => fan.classList.add('is-ready'));
   });
 
-  // ILLUSTRATION projects: a folder; hover peeks a few pieces out,
-  // click lays every piece of the album out full; click a piece to see it big
-  const sheet = document.getElementById('albumSheet');
-  if (sheet) {
-    const grid = document.getElementById('sheetGrid');
-    let opener = null;
-    const closeSheet = () => {
-      sheet.classList.remove('is-open');
-      sheet.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('is-sheet');
-      if (opener) opener.focus();
+  // ILLUSTRATION projects: click a folder and walk down a gallery hall.
+  // The hall itself (floor tiles, wall panels, ceiling lamps) is drawn on one
+  // canvas, so it stays light; only the framed pieces are real 3D elements.
+  // The hall loops forever, the camera follows the pointer, and a click pulls
+  // a piece off the wall with its description on the right.
+  const cor = document.getElementById('corridor');
+  if (cor) {
+    const $ = (id) => document.getElementById(id);
+    const view = $('corView');
+    const scene = $('corScene');
+    const cvs = $('corHall');
+    const ctx = cvs.getContext('2d');
+    const rail = $('corRail');
+    const closeBtn = $('corClose');
+    const card = $('corCard');
+    const cardImg = card.querySelector('img');
+    const panel = $('corPanel');
+    const hd = $('corHd');
+    const hdImg = hd.querySelector('img');
+    const SIDES = ['r', 'l'];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mod = (a, n) => ((a % n) + n) % n;
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const RAD = Math.PI / 180;
+
+    let items = [], album = '', palette = '', slots = [], ticks = [];
+    let N = 0, M = 0, pos = 0, target = 0, shown = -1;
+    let VW = 0, VH = 0, W = 0, H = 0, P = 0, S = 0, BASE = 0, PERS = 0, YC = 0, HT = 0, D0 = 0, RB = 0, END = 0, DPR = 1;
+    const look = { x: 0, y: 0, tx: 0, ty: 0 };
+    let raf = 0, isOpen = false, detailOn = false, busy = false, cur = 0, outSlot = -1, opener = null;
+    let snapT = 0, lastDir = 1;
+
+    const read = (el) => {
+      const info = el.querySelector('.info');
+      const src = (el.dataset.slides || '').split('|')[0];
+      return {
+        title: el.dataset.title || '',
+        src,
+        thumb: el.dataset.thumb || src,
+        meta: (info && info.querySelector('.meta') ? info.querySelector('.meta').textContent : ''),
+        desc: info ? [...info.querySelectorAll('p:not(.meta)')].map((p) => p.textContent).join(' ') : ''
+      };
     };
-    const openSheet = (btn) => {
-      const items = [...btn.parentElement.querySelectorAll('.album__items [data-group]')];
-      opener = btn;
-      document.getElementById('sheetTitle').textContent = btn.dataset.title || '';
-      document.getElementById('sheetCount').textContent = `${String(items.length).padStart(2, '0')} pieces`;
-      grid.innerHTML = '';
-      items.forEach((item, i) => {
-        const b = document.createElement('button');
-        b.className = 'sheet__item';
-        b.style.setProperty('--i', i);
-        b.setAttribute('aria-label', `Open ${item.dataset.title}`);
-        b.innerHTML = `<img src="${item.dataset.slides.split('|')[0]}" alt="${item.dataset.title}"><span>${item.dataset.title}</span>`;
-        b.addEventListener('click', () => openViewer(item, b));
-        grid.appendChild(b);
+    // how far a slot is from the camera: 0 = the piece you stand beside, 1 = the next one…
+    const relOf = (j, t) => mod(j - t + 1, M) - 1;
+    const wrapD = (d) => mod(d + N / 2, N) - N / 2;
+
+    const layout = () => {
+      VW = view.clientWidth; VH = view.clientHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      cvs.width = Math.round(VW * DPR); cvs.height = Math.round(VH * DPR);
+      PERS = Math.max(560, VH * 0.95);
+      H = VH * 0.5;
+      HT = H * 1.6;              // high gallery ceiling
+      // on tall screens (phones, tablets upright) the hall is wider than the screen,
+      // so the walls fall away at the sides and the pieces are not squeezed into slivers
+      W = Math.max(VW * 0.5, VH * 0.34);
+      P = Math.min(H * 1.12, Math.max(W * 0.95, H * 0.95));   // big prints, like a real show
+      S = P * 1.1;
+      // stand far enough back that the piece beside you sits about 3/4 of the way to the screen edge
+      BASE = Math.max(P * 0.78, PERS * (W / (VW * 0.5 * 0.72) - 1));
+      YC = -H * 0.12;            // pieces hang a little above the middle, like eye level
+      D0 = BASE + 3.2 * S;     // where the bend starts
+      RB = Math.max(W, H * 0.8) * 1.5;   // how sharp it turns
+      END = D0 + RB * 2.2;
+      view.style.perspective = `${PERS}px`;
+      slots.forEach((s) => {
+        s.el.style.width = s.el.style.height = `${P}px`;
+        s.el.style.margin = `${-P / 2}px 0 0 ${-P / 2}px`;
+        s.el.style.setProperty('--fw', `${Math.max(4, P * 0.028)}px`);   // frame moulding width
       });
-      sheet.scrollTop = 0;
-      sheet.classList.add('is-open');
-      sheet.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('is-sheet');
-      document.getElementById('sheetClose').focus();
     };
-    document.getElementById('sheetClose').addEventListener('click', closeSheet);
-    // the viewer's own Escape handler runs first and stops this one while it is open
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('is-open')) closeSheet(); });
-    document.querySelectorAll('[data-album]').forEach((btn) => btn.addEventListener('click', () => openSheet(btn)));
+
+    // ---- the hall, drawn by hand: same camera maths as the CSS 3D pieces ----
+    // Far ahead the hall bends to the right, so you see the corner instead of a fade.
+    // bend(d): how far the hall has drifted right at depth d (d = -z)
+    const bend = (d) => (d > D0 ? ((d - D0) * (d - D0)) / (2 * RB) : 0);
+    const slope = (d) => (d > D0 ? (d - D0) / RB : 0);
+    let ca = 1, sa = 0, cb = 1, sb = 0;
+    const cam = (x, y, z) => {
+      x += bend(-z);
+      const z1 = z - PERS;
+      const x2 = x * ca + z1 * sa;
+      const z2 = -x * sa + z1 * ca;
+      return [x2, y * cb - z2 * sb, -(y * sb + z2 * cb)];   // x, y, depth in front of the eye
+    };
+    const NEARD = 12;
+    const scr = (q) => [W + (q[0] * PERS) / q[2], H + (q[1] * PERS) / q[2]];
+    const seg = (a, b) => {
+      let [x1, y1, d1] = a, [x2, y2, d2] = b;
+      if (d1 < NEARD && d2 < NEARD) return;
+      if (d1 < NEARD) { const t = (NEARD - d1) / (d2 - d1); x1 += (x2 - x1) * t; y1 += (y2 - y1) * t; d1 = NEARD; }
+      if (d2 < NEARD) { const t = (NEARD - d2) / (d1 - d2); x2 += (x1 - x2) * t; y2 += (y1 - y2) * t; d2 = NEARD; }
+      ctx.moveTo(W + (x1 * PERS) / d1, H + (y1 * PERS) / d1);
+      ctx.lineTo(W + (x2 * PERS) / d2, H + (y2 * PERS) / d2);
+    };
+    const fillQuad = (pts, color) => {
+      const p = pts.map((q) => cam(q[0], q[1], q[2]));
+      if (p.some((q) => q[2] < NEARD)) return;
+      ctx.beginPath();
+      p.forEach((q, i) => { const [X, Y] = scr(q); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+      ctx.strokeStyle = color; ctx.stroke();   // closes hairline gaps between slices
+    };
+    const WALL = '#fbfaf7', FLOOR = '#f3f1ec', CEIL = '#fdfcfa';
+    const RGB = { [WALL]: [251, 250, 247], [FLOOR]: [243, 241, 236], [CEIL]: [253, 252, 250] };
+    // surfaces get a little darker the deeper they are, like light falling off down a hall
+    const shade = (c, t) => { const [r0, g0, b0] = RGB[c], k = t * 0.07; return `rgb(${Math.round(r0 * (1 - k))},${Math.round(g0 * (1 - k))},${Math.round(b0 * (1 - k * 1.2))})`; };
+    const drawHall = () => {
+      ca = Math.cos(look.x * RAD); sa = Math.sin(look.x * RAD);
+      cb = Math.cos(look.y * RAD); sb = Math.sin(look.y * RAD);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.fillStyle = WALL;
+      ctx.fillRect(0, 0, VW, VH);
+      ctx.lineWidth = 1;
+      const zN = PERS * 0.6, zF = -END;
+      const st = S / 4;                               // one slice; floor tiles = 2 slices, wall bays = 4
+      // slice lines slide with the pieces; seams sit halfway between two pieces
+      const z0 = -BASE + S / 2 + mod(pos * S, S);
+      const top = z0 + Math.floor((zN - z0) / S) * S;
+      const bounds = [{ z: zN, k: -1 }];
+      for (let k = 0; ; k++) { const z = top - k * st; bounds.push({ z: Math.max(z, zF), k }); if (z <= zF) break; }
+      const lw = W * 0.34, ld = S * 0.16;
+      fillQuad([[-W, -HT, zF], [W, -HT, zF], [W, H, zF], [-W, H, zF]], WALL);
+      // paint from the far end toward the camera, so the near walls cover what is behind the bend
+      for (let i = bounds.length - 2; i >= 0; i--) {
+        const zb = bounds[i].z, za = bounds[i + 1].z;   // near, far
+        if (zb - za < 0.5) continue;
+        const tz = clamp((-za) / END, 0, 1);
+        fillQuad([[-W, -HT, za], [-W, H, za], [-W, H, zb], [-W, -HT, zb]], shade(WALL, tz));
+        fillQuad([[W, -HT, za], [W, H, za], [W, H, zb], [W, -HT, zb]], shade(WALL, tz * 0.8));
+        fillQuad([[-W, H, za], [W, H, za], [W, H, zb], [-W, H, zb]], shade(FLOOR, tz));
+        fillQuad([[-W, -HT, za], [W, -HT, za], [W, -HT, zb], [-W, -HT, zb]], shade(CEIL, tz));
+        // ceiling lamps that fall inside this slice
+        for (let m = -1; m < bounds.length / 4 + 1; m++) {
+          const c = top - (4 * m + 2) * st;
+          const f = Math.max(za, c - ld), n = Math.min(zb, c + ld);
+          if (n > f) {
+            fillQuad([[-lw, -HT + 1, f], [lw, -HT + 1, f], [lw, -HT + 1, n], [-lw, -HT + 1, n]], '#ffffff');
+          }
+        }
+        const depth = clamp((-za) / END, 0, 1);
+        ctx.strokeStyle = `rgba(27,27,27,${(0.5 - depth * 0.22).toFixed(3)})`;
+        ctx.beginPath();
+        // long lines: corners, picture rail, skirting, floor tiles
+        const along = (x, y) => seg(cam(x, y, za), cam(x, y, zb));
+        along(-W, -HT); along(W, -HT); along(-W, H); along(W, H);
+        along(-W, -H * 0.82); along(W, -H * 0.82); along(-W, H * 0.86); along(W, H * 0.86);
+        for (let t = 1; t < 8; t++) along(-W + (2 * W * t) / 8, H);
+        // cross lines on the far edge of this slice
+        const k = bounds[i + 1].k;
+        if (k >= 0 && za > zF) {
+          if (k % 2 === 0) seg(cam(-W, H, za), cam(W, H, za));
+          if (k % 4 === 0) { seg(cam(-W, H, za), cam(-W, -HT, za)); seg(cam(W, H, za), cam(W, -HT, za)); }
+        }
+        ctx.stroke();
+      }
+      // find the hidden corner: where the inner (right) wall turns out of sight
+      let cx = Infinity, cy = H, cd = 0;
+      for (let d = D0; d <= END; d += S / 4) {
+        const q = cam(W, 0, -d);
+        if (q[2] < NEARD) continue;
+        const [x, y] = scr(q);
+        if (x < cx) { cx = x; cy = y; cd = q[2]; }
+      }
+      if (cx < Infinity) {
+        // a soft shadow pooling behind the corner gives it depth
+        const rr = Math.max(80, (H * PERS) / cd);
+        ctx.save();
+        ctx.translate(cx + rr * 0.25, cy);
+        ctx.scale(0.75, 1.35);
+        const sh = ctx.createRadialGradient(0, 0, 0, 0, 0, rr);
+        sh.addColorStop(0, "rgba(70,56,42,.16)");
+        sh.addColorStop(0.55, "rgba(70,56,42,.06)");
+        sh.addColorStop(1, "rgba(70,56,42,0)");
+        ctx.fillStyle = sh;
+        ctx.fillRect(-rr, -rr, rr * 2, rr * 2);
+        ctx.restore();
+        // and only the bit right in the corner goes slightly soft
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx + rr * 0.2, cy, rr * 0.45, rr * 0.9, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.filter = "blur(1.4px)";
+        ctx.drawImage(cvs, 0, 0, VW, VH);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const pieceTf = (side, z) => {
+      const d = -z;
+      const turn = Math.atan(slope(d)) / RAD;   // the wall turns with the bend
+      const x = (side === 'l' ? -W + 1 : W - 1) + bend(d);
+      return `translate3d(${x}px,${YC}px,${z}px) rotateY(${(-turn).toFixed(2)}deg) rotateY(${side === 'l' ? 90 : -90}deg) translateZ(var(--lift, 0px))`;
+    };
+    // pieces stay sharp until they slip round the corner
+    const fog = (z) => clamp(1 - (-z - (D0 + RB * 0.55)) / (RB * 0.5), 0, 1);
+
+    const showNow = (i) => {
+      const it = items[i];
+      $('corNum').textContent = pad2(i + 1);
+      $('corTitle').textContent = it.title;
+      $('corMeta').textContent = [it.meta, album].filter(Boolean).join(' · ');
+      ticks.forEach((t, k) => t.classList.toggle('is-on', k === i));
+      if (!reduce) $('corTitle').animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    };
+
+    const frame = () => {
+      raf = 0;
+      pos += (target - pos) * (reduce ? 1 : 0.1);
+      if (Math.abs(target - pos) < 0.0008) pos = target;
+      look.x += (look.tx - look.x) * 0.08;
+      look.y += (look.ty - look.y) * 0.08;
+      if (Math.abs(look.tx - look.x) < 0.01) look.x = look.tx;
+      if (Math.abs(look.ty - look.y) < 0.01) look.y = look.ty;
+      scene.style.transform = `translateZ(${PERS}px) rotateX(${look.y.toFixed(3)}deg) rotateY(${look.x.toFixed(3)}deg) translateZ(${-PERS}px)`;
+      drawHall();
+      slots.forEach((s, j) => {
+        const rel = relOf(j, pos);
+        const z = -BASE - rel * S;
+        s.el.style.transform = pieceTf(s.side, z);
+        const o = rel < 0 ? Math.max(0, 1 + rel * 1.8) : fog(z);
+        s.el.style.opacity = o.toFixed(3);
+        const blur = clamp((-z - D0 - RB * 0.35) / RB * 1.6, 0, 1.2);
+        s.el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : '';
+        s.el.style.visibility = o < 0.02 ? 'hidden' : '';
+        s.el.tabIndex = rel > -0.5 && rel < 2.5 ? 0 : -1;
+        s.el.classList.toggle('is-out', detailOn && j === outSlot);
+      });
+      const i = mod(Math.round(pos), N);
+      if (i !== shown) { shown = i; showNow(i); }
+      // sleep when nothing moves
+      if (isOpen && (pos !== target || look.x !== look.tx || look.y !== look.ty || drag)) raf = requestAnimationFrame(frame);
+    };
+    const kick = () => { if (isOpen && !raf) raf = requestAnimationFrame(frame); };
+
+    // ---- walking ----
+    const step = (d) => { target = Math.round(target) + d; kick(); };
+    const goTo = (i) => { const r = Math.round(target); target = r + wrapD(i - mod(r, N)); kick(); };
+
+    // ---- a piece comes off the wall ----
+    const fill = (i) => {
+      const it = items[i], next = items[mod(i + 1, N)];
+      cardImg.src = it.src; cardImg.alt = it.title;
+      $('cdKick').textContent = [it.meta || 'Illustration', album].filter(Boolean).join(' · ');
+      $('cdTitle').textContent = it.title;
+      $('cdFor').textContent = album ? `Part of ${album}` : '';
+      $('cdDesc').textContent = it.desc;
+      const rows = [['Series', album], ['Piece', `${pad2(i + 1)} of ${pad2(N)}`], ['Palette', palette]].filter((r) => r[1]);
+      $('cdRows').innerHTML = rows.map((r) => `<div><dt>${r[0]}</dt><dd></dd></div>`).join('');
+      [...$('cdRows').querySelectorAll('dd')].forEach((dd, k) => { dd.textContent = rows[k][1]; });
+      $('cdNext').querySelector('b').textContent = next.title;
+    };
+    const flipFrom = (a, b, side) => {
+      const dx = a.left + a.width / 2 - (b.left + b.width / 2);
+      const dy = a.top + a.height / 2 - (b.top + b.height / 2);
+      const s = a.height / b.height;
+      const rot = side === 'l' ? 'rotate3d(0,1,0,62deg)' : 'rotate3d(0,1,0,-62deg)';
+      return `translate(${dx}px, ${dy}px) scale(${s}) perspective(1600px) ${rot} rotate(0deg)`;
+    };
+    const cardRest = () => {
+      const was = card.style.transform;
+      card.style.transition = 'none'; card.style.transform = 'none';
+      const r = card.getBoundingClientRect();
+      card.style.transform = was;
+      return r;
+    };
+    const openDetail = (j) => {
+      if (busy || detailOn) return;
+      const s = slots[j];
+      cur = j % N; outSlot = j; detailOn = true;
+      target = Math.round(pos + relOf(j, pos));   // walk up to it behind the card
+      fill(cur);
+      cor.classList.add('is-detail');
+      const to = cardRest();
+      card.style.transform = flipFrom(s.el.querySelector('img').getBoundingClientRect(), to, s.side);
+      void card.offsetWidth;
+      card.style.transition = ''; card.style.transform = '';
+      requestAnimationFrame(() => cor.classList.add('is-shown'));
+      closeBtn.setAttribute('aria-label', 'Close piece');
+      $('cdHd').focus({ preventScroll: true });
+      kick();
+    };
+    const closeDetail = () => {
+      if (!detailOn || busy) return;
+      busy = true;
+      cor.classList.remove('is-shown');
+      const s = slots[outSlot];
+      const rel = relOf(outSlot, pos);
+      const to = cardRest();
+      void card.offsetWidth;
+      card.style.transition = '';
+      if (s && rel > -0.4 && rel < 3) card.style.transform = flipFrom(s.el.querySelector('img').getBoundingClientRect(), to, s.side);
+      else card.style.opacity = '0';
+      setTimeout(() => {
+        cor.classList.remove('is-detail');
+        detailOn = false; busy = false;
+        card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '';
+        void card.offsetWidth; card.style.transition = '';
+        closeBtn.setAttribute('aria-label', 'Close gallery');
+        closeBtn.focus({ preventScroll: true });
+        kick();
+      }, reduce ? 0 : 720);
+    };
+    const goPiece = (d) => {
+      target = Math.round(target) + d;
+      outSlot = mod(target, M);
+      cur = outSlot % N;
+      fill(cur);
+      kick();
+      if (!reduce) {
+        cardImg.animate([{ opacity: 0, transform: `translateX(${d * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        panel.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 400 });
+      }
+    };
+
+    // ---- full screen ----
+    const hdOpen = () => hd.classList.contains('is-open');
+    const openHd = () => {
+      hdImg.src = items[cur].src; hdImg.alt = items[cur].title;
+      hd.classList.add('is-open'); hd.setAttribute('aria-hidden', 'false');
+      if (hd.requestFullscreen) hd.requestFullscreen().catch(() => {});
+      hd.querySelector('button').focus({ preventScroll: true });
+    };
+    const closeHd = () => {
+      if (!hdOpen()) return;
+      hd.classList.remove('is-open'); hd.setAttribute('aria-hidden', 'true');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      $('cdHd').focus({ preventScroll: true });
+    };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeHd(); });
+    hd.addEventListener('click', closeHd);
+    $('cdHd').addEventListener('click', openHd);
+    $('cdNext').addEventListener('click', () => goPiece(1));
+
+    // ---- open / close the hall ----
+    let drag = null, dragged = false;
+    const openCor = (btn) => {
+      items = [...btn.parentElement.querySelectorAll('.album__items [data-group]')].map(read);
+      N = items.length;
+      if (!N) return;
+      opener = btn;
+      album = btn.dataset.title || '';
+      palette = btn.dataset.palette || '';
+      M = N * Math.max(2, Math.ceil(10 / N));   // enough frames to fill the hall
+      scene.querySelectorAll('.cor__piece').forEach((el) => el.remove());
+      slots = [];
+      for (let j = 0; j < M; j++) {
+        const it = items[j % N];
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'cor__piece';
+        el.setAttribute('aria-label', `Open ${it.title}`);
+        el.innerHTML = `<img src="${it.thumb}" alt="" draggable="false" decoding="async"><span></span>`;
+        el.querySelector('span').textContent = `${pad2((j % N) + 1)} — ${it.title}`;
+        el.addEventListener('click', () => { if (!dragged) openDetail(j); });
+        scene.appendChild(el);
+        slots.push({ el, side: SIDES[j % SIDES.length] });
+      }
+      rail.innerHTML = '';
+      ticks = items.map((it, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cor__tick';
+        b.setAttribute('aria-label', `Go to ${it.title}`);
+        b.innerHTML = '<span></span>';
+        b.querySelector('span').textContent = it.title;
+        b.addEventListener('click', () => goTo(i));
+        rail.appendChild(b);
+        for (let k = 0; k < 2; k++) {
+          const m = document.createElement('i');
+          m.className = 'cor__tick cor__tick--minor';
+          rail.appendChild(m);
+        }
+        return b;
+      });
+      $('corAlbum').textContent = album;
+      $('corTotal').textContent = pad2(N);
+      $('corSub').textContent = `Illustration project · ${pad2(N)} pieces`;
+      detailOn = false; busy = false; shown = -1;
+      cor.classList.remove('is-detail', 'is-shown');
+      cor.classList.add('is-open');
+      cor.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-cor');
+      isOpen = true;
+      layout();
+      pos = reduce ? 0 : -1.4; target = 0;   // glide in from the doorway
+      cancelAnimationFrame(raf); raf = 0;
+      kick();
+      closeBtn.setAttribute('aria-label', 'Close gallery');
+      closeBtn.focus({ preventScroll: true });
+    };
+    const closeCor = () => {
+      isOpen = false;
+      cancelAnimationFrame(raf); raf = 0;
+      cor.classList.remove('is-open', 'is-detail', 'is-shown');
+      cor.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-cor');
+      if (opener) opener.focus({ preventScroll: true });
+    };
+    closeBtn.addEventListener('click', () => { if (hdOpen()) closeHd(); else if (detailOn) closeDetail(); else closeCor(); });
+    document.querySelectorAll('[data-album]').forEach((btn) => btn.addEventListener('click', () => openCor(btn)));
+    window.addEventListener('resize', () => { if (isOpen) { layout(); kick(); } });
+
+    // ---- input: wheel, drag, rail, keys, pointer look ----
+    cor.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (!isOpen || detailOn || hdOpen()) return;
+      const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      if (!d) return;
+      lastDir = Math.sign(d);
+      target += clamp(d, -160, 160) * 0.0026;
+      kick();
+      clearTimeout(snapT);
+      // settle on a piece, leaning the way you were going so one notch always moves
+      snapT = setTimeout(() => { target = Math.round(target + lastDir * 0.3); kick(); }, 170);
+    }, { passive: false });
+
+    view.addEventListener('pointerdown', (e) => {
+      if (detailOn || e.button !== 0) return;
+      drag = { y: e.clientY, t: target }; dragged = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isOpen) return;
+      const k = detailOn ? 0.3 : 1;
+      look.tx = (e.clientX / window.innerWidth - 0.5) * 2 * 8 * k;
+      look.ty = -(e.clientY / window.innerHeight - 0.5) * 2 * 5 * k;
+      if (drag) {
+        const dy = drag.y - e.clientY;
+        if (Math.abs(dy) > 6) dragged = true;
+        if (dragged) target = drag.t + dy / (view.clientHeight * 0.3);
+      }
+      kick();
+    });
+    window.addEventListener('pointerup', () => {
+      if (!drag) return;
+      if (dragged) target = Math.round(target);
+      drag = null;
+      kick();
+      setTimeout(() => { dragged = false; }, 0);
+    });
+    cor.addEventListener('pointerleave', () => { look.tx = 0; look.ty = 0; kick(); });
+
+    // the bar on the right: drag along it to travel, click a mark to jump
+    let scrub = null;
+    const railIndex = (y) => {
+      if (N < 2) return 0;
+      const a = ticks[0].getBoundingClientRect(), b = ticks[N - 1].getBoundingClientRect();
+      const c0 = a.top + a.height / 2, c1 = b.top + b.height / 2;
+      return clamp(((y - c0) / (c1 - c0)) * (N - 1), 0, N - 1);
+    };
+    rail.addEventListener('pointerdown', (e) => {
+      if (detailOn || e.button !== 0) return;
+      scrub = Math.round(target);
+      rail.setPointerCapture(e.pointerId);
+      target = scrub + wrapD(railIndex(e.clientY) - mod(scrub, N));
+      kick();
+    });
+    rail.addEventListener('pointermove', (e) => {
+      if (scrub === null) return;
+      target = scrub + wrapD(railIndex(e.clientY) - mod(scrub, N));
+      kick();
+    });
+    const endScrub = () => { if (scrub !== null) { target = Math.round(target); scrub = null; kick(); } };
+    rail.addEventListener('pointerup', endScrub);
+    rail.addEventListener('pointercancel', endScrub);
+
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
+        if (hdOpen()) closeHd(); else if (detailOn) closeDetail(); else closeCor();
+        return;
+      }
+      if (hdOpen()) return;
+      if (detailOn) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goPiece(1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goPiece(-1); }
+        return;
+      }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+      else if (e.key === 'Enter' && !(document.activeElement && document.activeElement.closest('button'))) openDetail(mod(Math.round(target), M));
+    });
   }
 
   // =========================================================
@@ -809,13 +1331,13 @@
         const sign = Math.sign(rel);
         const near = Math.min(a, 1);
         const y = sign * (near * (cardH * 0.5 + peek * 0.5) + Math.max(0, a - 1) * peek);
-        const scale = 1 - Math.min(a, 4) * 0.07;
+        const scale = a < 1 ? 1 - a * 0.2 : 0.8 - (Math.min(a, 4) - 1) * 0.07;
         // a gentle curve: cards further from the front drift left and tilt away from the middle
         const x = -(Math.min(a, 4) ** 2) * cardW * 0.012;
         c.style.transform = `translate(${x}px, ${y}px) rotate(${rel * 2.5}deg) scale(${scale})`;
         c.style.zIndex = 100 - Math.round(a * 10);
         c.style.opacity = a > 3.6 ? 0 : 1;
-        c.style.setProperty('--dim', Math.min(a, 1) * 0.45 + Math.max(0, a - 1) * 0.08);
+        c.style.setProperty('--dim', Math.min(a, 1) * 0.5 + Math.max(0, a - 1) * 0.08);
         c.style.pointerEvents = a > 3.6 ? 'none' : '';
         c.classList.toggle('is-front', Math.round(rel) === 0);
         c.tabIndex = Math.round(rel) === 0 ? 0 : -1;
@@ -1042,6 +1564,47 @@
     });
     Composite.add(engine.world, items.map((it) => it.body));
 
+    // Keywords that are links fall in with the rest, then lift off and drift
+    // around weightless, as if out in space. Throw one and it floats back.
+    if (!reduce) {
+      const floaters = items.filter((it) => it.el.tagName === "A");
+      const slotsX = floaters.map((_, i) => 0.1 + (0.8 * (i + 0.5)) / floaters.length).sort(() => Math.random() - 0.5);
+      floaters.forEach((it, i) => {
+        it.hx = slotsX[i];
+        it.hy = 0.2 + Math.random() * 0.42;
+        it.seed = Math.random() * Math.PI * 2;
+        it.liftAt = performance.now() + 2600 + i * 380;
+      });
+      Events.on(engine, "beforeUpdate", () => {
+        const now = performance.now();
+        const t = now / 1000;
+        const W = hero.clientWidth, H = hero.clientHeight;
+        const g = engine.gravity;
+        floaters.forEach((it) => {
+          if (now < it.liftAt) return;
+          const b = it.body;
+          if (!it.floating) {
+            it.floating = true; b.frictionAir = 0.035; b.restitution = 0.6;
+            // floaters slip past the keywords lying on the floor and only bump into each other
+            b.collisionFilter = { group: 0, category: 0x0002, mask: 0x0002 };
+            it.el.classList.add("is-floating");
+          }
+          // cancel gravity, then a soft pull toward a slowly wandering spot
+          const tx = it.hx * W + Math.sin(t * 0.31 + it.seed) * W * 0.05;
+          const ty = it.hy * H + Math.cos(t * 0.47 + it.seed) * H * 0.06;
+          const k = 0.0000016 * b.mass;
+          Body.applyForce(b, b.position, {
+            x: (tx - b.position.x) * k,
+            y: (ty - b.position.y) * k - g.y * g.scale * b.mass,
+          });
+          // a lazy tumble
+          // a lazy tumble that keeps coming back near upright so the label stays readable
+          const a = Math.atan2(Math.sin(b.angle), Math.cos(b.angle));
+          Body.setAngularVelocity(b, b.angularVelocity * 0.96 - a * 0.0009 + Math.sin(t * 0.6 + it.seed) * 0.0005);
+        });
+      });
+    }
+
     const render = () => {
       items.forEach(({ el, body, w, h }) => {
         el.style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
@@ -1060,7 +1623,7 @@
     if (!reduce && matchMedia('(pointer: fine)').matches) {
       const mouse = Mouse.create(hero);
       ['mousewheel', 'DOMMouseScroll', 'wheel'].forEach((ev) => mouse.element.removeEventListener(ev, mouse.mousewheel));
-      Composite.add(engine.world, MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2, render: { visible: false } } }));
+      Composite.add(engine.world, MouseConstraint.create(engine, { mouse, collisionFilter: { category: 0x0002, mask: 0xFFFFFFFF, group: 0 }, constraint: { stiffness: 0.2, render: { visible: false } } }));
 
       // A drag shouldn't count as a click on linked pills
       pills.forEach((el) => {

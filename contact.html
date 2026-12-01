@@ -29,7 +29,7 @@
       <div class="street__text">
         <p class="crumbs"><a href="index.html">Home</a> / Contact</p>
         <h1 class="page-title">let’s talk</h1>
-        <p class="street__lead">Open to collaborations, freelance illustration and animation projects. Hover a light to say hi.</p>
+        <p class="street__lead">Open to collaborations, freelance illustration and animation projects.</p>
       </div>
 
       <!-- A flat, line-drawn street pole. Every size is in em, so the whole drawing scales with
@@ -46,7 +46,7 @@
         <span class="rod" style="--x: 21em; --y: 23.6em; --w: 13em" aria-hidden="true"></span>
         <span class="mirror" aria-hidden="true"><span class="mirror__glass"><span class="mirror__text">say hi!</span></span></span>
 
-        <a class="sign-top" href="mailto:your-email@gmail.com"><b>CONTACT ME</b><span class="sign-top__star">HI!</span></a>
+        <a class="sign-top" href="mailto:phamtobaochau.1902@gmail.com" data-compose><b>CONTACT ME</b><span class="sign-top__star">HI!</span></a>
 
         <span class="rod" style="--x: 15em; --y: 44.6em; --w: 19em" aria-hidden="true"></span>
         <span class="sign-arrow" aria-hidden="true"><span class="sign-arrow__run"><span>SAY HI · INSTAGRAM · FACEBOOK · GMAIL · </span><span>SAY HI · INSTAGRAM · FACEBOOK · GMAIL · </span></span></span>
@@ -54,18 +54,17 @@
         <span class="rod" style="--x: 38em; --y: 20em; --w: 6em" aria-hidden="true"></span>
         <span class="rod" style="--x: 38em; --y: 41em; --w: 6em" aria-hidden="true"></span>
         <div class="signal">
-          <!-- TODO: put your real email in the mailto below (and the sign + the list) -->
-            <a class="lamp" data-lamp="ig" style="--on: #ea3a2a; --icon: var(--i-ig)" href="https://www.instagram.com/baochau196?igsh=MXNibW0yYnhjZmdvaw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener" aria-label="Instagram @baochau196">
+            <a class="lamp" data-lamp="ig" style="--on: #ea3a2a; --icon: var(--i-ig)" href="https://www.instagram.com/joeychu19" target="_blank" rel="noopener" aria-label="Instagram Joeychu19">
               <span class="lamp__hood" aria-hidden="true"></span>
               <span class="lamp__lens"><i class="lamp__led"></i></span>
               <span class="lamp__tag">Instagram</span>
             </a>
-            <a class="lamp" data-lamp="fb" style="--on: #ffb340; --icon: var(--i-fb)" href="https://www.facebook.com/joeychu.2025" target="_blank" rel="noopener" aria-label="Facebook joeychu.2025">
+            <a class="lamp" data-lamp="fb" style="--on: #ffb340; --icon: var(--i-fb)" href="https://www.facebook.com/share/18e2z1ibFy/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook Châu Phạm">
               <span class="lamp__hood" aria-hidden="true"></span>
               <span class="lamp__lens"><i class="lamp__led"></i></span>
               <span class="lamp__tag">Facebook</span>
             </a>
-            <a class="lamp" data-lamp="mail" style="--on: #4d8c37; --icon: var(--i-mail)" href="mailto:your-email@gmail.com" aria-label="Email">
+            <a class="lamp" data-lamp="mail" style="--on: #4d8c37; --icon: var(--i-mail)" href="mailto:phamtobaochau.1902@gmail.com" data-compose aria-label="Email phamtobaochau.1902@gmail.com">
               <span class="lamp__hood" aria-hidden="true"></span>
               <span class="lamp__lens"><i class="lamp__led"></i></span>
               <span class="lamp__tag">Gmail</span>
@@ -75,9 +74,9 @@
 
       <ul class="street__info">
         <li><span>Studying</span>Digital Media · RMIT University</li>
-        <li><span>Instagram</span><a data-lamp="ig" href="https://www.instagram.com/baochau196?igsh=MXNibW0yYnhjZmdvaw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener"><i style="--on: #ea3a2a"></i>@baochau196</a></li>
-        <li><span>Facebook</span><a data-lamp="fb" href="https://www.facebook.com/joeychu.2025" target="_blank" rel="noopener"><i style="--on: #ffc21a"></i>joeychu.2025</a></li>
-        <li><span>Email</span><a data-lamp="mail" href="mailto:your-email@gmail.com"><i style="--on: #4d8c37"></i>your-email@gmail.com</a></li>
+        <li><span>Instagram</span><a data-lamp="ig" href="https://www.instagram.com/joeychu19" target="_blank" rel="noopener"><i style="--on: #ea3a2a"></i>Joeychu19</a></li>
+        <li><span>Facebook</span><a data-lamp="fb" href="https://www.facebook.com/share/18e2z1ibFy/?mibextid=wwXIfr" target="_blank" rel="noopener"><i style="--on: #ffc21a"></i>Châu Phạm</a></li>
+        <li><span>Email</span><a data-lamp="mail" href="mailto:phamtobaochau.1902@gmail.com" data-compose><i style="--on: #4d8c37"></i>phamtobaochau.1902@gmail.com</a></li>
       </ul>
     </section>
   </main>
@@ -93,6 +92,24 @@
   <div class="win win--red modal__win" role="dialog" aria-modal="true">
     <div class="win__bar"><span class="modal__title">viewer</span><button class="modal__close" aria-label="Close">×</button></div>
     <div class="modal__body"></div>
+  </div>
+</div>
+
+<div class="mailbox" id="mailbox" aria-hidden="true">
+  <div class="mailbox__win" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+    <div class="mailbox__bar"><span id="mailTitle">New message</span><button type="button" class="mailbox__close" id="mailClose" aria-label="Close">×</button></div>
+    <form class="mailbox__form" id="mailForm" data-to="phamtobaochau.1902@gmail.com" novalidate>
+      <p class="mailbox__row"><span>To</span><b>phamtobaochau.1902@gmail.com</b></p>
+      <label class="mailbox__row"><span>Name</span><input name="name" type="text" autocomplete="name" required placeholder="Your name"></label>
+      <label class="mailbox__row"><span>From</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label class="mailbox__row"><span>Subject</span><input name="subject" type="text" placeholder="Hi JoeyChu!"></label>
+      <textarea name="message" rows="8" required placeholder="Write your message…" aria-label="Message"></textarea>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="mailbox__trap" aria-hidden="true">
+      <div class="mailbox__foot">
+        <p class="mailbox__status" id="mailStatus" aria-live="polite"></p>
+        <button type="submit" class="mailbox__send">Send <svg class="ico"><use href="#i-send"/></svg></button>
+      </div>
+    </form>
   </div>
 </div>
 
