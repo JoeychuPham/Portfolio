@@ -178,6 +178,11 @@
     <p class="cor__meta"><i></i><span id="corMeta"></span></p>
   </div>
   <nav class="cor__rail" id="corRail" aria-label="Pieces"></nav>
+  <div class="cor__walk" id="corWalk">
+    <button type="button" data-step="-1" aria-label="Back"><svg class="ico"><use href="#i-left"/></svg></button>
+    <input type="range" id="corRange" min="0" max="5" step="0.01" value="0" aria-label="Walk through the hall">
+    <button type="button" data-step="1" aria-label="Further in"><svg class="ico"><use href="#i-right"/></svg></button>
+  </div>
   <div class="cor__detail" id="corDetail">
     <div class="cor__card" id="corCard"><img src="" alt=""></div>
     <aside class="cor__panel" id="corPanel">

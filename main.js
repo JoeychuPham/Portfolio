@@ -1,6 +1,13 @@
 (() => {
   const A = 'asset/';
 
+  // Safari and every iOS browser (all WebKit) draw some stacked 3D layers badly
+  {
+    const ua = navigator.userAgent;
+    const webkitOnly = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|Android|Firefox/.test(ua));
+    if (webkitOnly) document.documentElement.classList.add('flat3d');
+  }
+
   // ---------- Simple line icons (inlined so they work everywhere, even from file://) ----------
   const icons = {
     arrow: '<path d="M7 17L17 7M8 7h9v9"/>',
@@ -697,6 +704,10 @@
     const hd = $('corHd');
     const hdImg = hd.querySelector('img');
     const SIDES = ['r', 'l'];
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const focusTo = (el) => { if (finePointer && el) el.focus({ preventScroll: true }); };
+    const range = $('corRange');
+    let ranging = false;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mod = (a, n) => ((a % n) + n) % n;
     const pad2 = (n) => String(n).padStart(2, '0');
@@ -1031,6 +1042,7 @@
         if (Math.abs(want - sl.lift) < 0.01) sl.lift = want; else lifting = true;
       });
       drawHall();
+      if (range && !ranging) range.value = String(Math.min(N - 1, mod(pos, N)));
       const i = mod(Math.round(pos), N);
       if (i !== shown) { shown = i; showNow(i); }
       // sleep when nothing moves
@@ -1083,7 +1095,7 @@
       card.style.transition = ''; card.style.transform = '';
       requestAnimationFrame(() => cor.classList.add('is-shown'));
       closeBtn.setAttribute('aria-label', 'Close piece');
-      $('cdHd').focus({ preventScroll: true });
+      focusTo($('cdHd'));
       kick();
     };
     const closeDetail = () => {
@@ -1105,7 +1117,7 @@
         card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '';
         void card.offsetWidth; card.style.transition = '';
         closeBtn.setAttribute('aria-label', 'Close gallery');
-        closeBtn.focus({ preventScroll: true });
+        focusTo(closeBtn);
         kick();
       }, reduce ? 0 : 720);
     };
@@ -1133,7 +1145,7 @@
       if (!hdOpen()) return;
       hd.classList.remove('is-open'); hd.setAttribute('aria-hidden', 'true');
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      $('cdHd').focus({ preventScroll: true });
+      focusTo($('cdHd'));
     };
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeHd(); });
     hd.addEventListener('click', closeHd);
@@ -1172,6 +1184,7 @@
         }
         return b;
       });
+      if (range) range.max = String(Math.max(0, N - 1));
       $('corAlbum').textContent = album;
       $('corTotal').textContent = pad2(N);
       $('corSub').textContent = `Illustration project · ${pad2(N)} pieces`;
@@ -1186,7 +1199,7 @@
       cancelAnimationFrame(raf); raf = 0;
       kick();
       closeBtn.setAttribute('aria-label', 'Close gallery');
-      closeBtn.focus({ preventScroll: true });
+      focusTo(closeBtn);
     };
     const closeCor = () => {
       isOpen = false;
@@ -1272,6 +1285,15 @@
     const endScrub = () => { if (scrub !== null) { target = Math.round(target); scrub = null; kick(); } };
     rail.addEventListener('pointerup', endScrub);
     rail.addEventListener('pointercancel', endScrub);
+
+    if (range) {
+      let r0 = 0;
+      range.addEventListener('pointerdown', () => { ranging = true; r0 = Math.round(target); });
+      range.addEventListener('input', () => { if (!ranging) { ranging = true; r0 = Math.round(target); } target = r0 + wrapD(parseFloat(range.value) - mod(r0, N)); kick(); });
+      range.addEventListener('change', () => { ranging = false; target = Math.round(target); kick(); });
+      ['pointerup', 'pointercancel', 'touchend'].forEach((ev) => range.addEventListener(ev, () => { if (ranging) { ranging = false; target = Math.round(target); kick(); } }));
+      $('corWalk').querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => step(+b.dataset.step)));
+    }
 
     document.addEventListener('keydown', (e) => {
       if (!isOpen) return;

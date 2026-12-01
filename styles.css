@@ -3110,7 +3110,7 @@ body.is-mail { overflow: hidden; }
 @media (max-width: 760px) {
   .note--torn, .note--planner, .note--badge { display: none; }
   .note--notebook { width: min(94%, 560px); }
-  .note--photo { width: min(78%, 360px); margin-top: 24px; }
+  .note--photo { width: min(78%, 360px); margin-top: -48px; }
 }
 /* the hall canvas sits outside the 3D layer, so Safari never sorts it in front of the pieces */
 .cor__hall { position: absolute; inset: 0; z-index: 0; }
@@ -3119,28 +3119,67 @@ body.is-mail { overflow: hidden; }
 /* ANIMATION on phones: info, then a short sideways row of discs, then the arrows */
 @media (max-width: 860px) {
   .discs { min-height: 0; grid-template-rows: auto auto auto; }
-  .discs__track { position: relative; inset: auto; height: clamp(260px, 70vw, 460px); margin-top: 8px; }
+  .discs__track { position: relative; inset: auto; height: clamp(300px, 86vw, 520px); margin-top: 8px; -webkit-mask-image: none; mask-image: none; }
+  .discs { overflow: visible; }
   .disc { --size: min(56vw, 300px); top: 50%; }
   .discs__nav { position: static; padding: 4px 0 26px; }
 }
 
-/* ---------- MIXED MEDIA: a shallow, open room that is all about the work ---------- */
-.gallery .ph { position: relative; padding-bottom: 10px; }
-.gallery .room {
-  --d: calc(var(--p) * 0.35);                 /* shallow room: the back wall fills most of the view */
-  height: clamp(520px, calc(100svh - 230px), 900px);
-}
-.gallery .wall--back { inset: 13%; }           /* = where a wall --d deep lands */
-.gallery .track, .gallery .bench, .gallery .floor-tape, .gallery .door, .gallery .outlet,
-.gallery .plaque, .gallery .exit-sign, .gallery .wall-label, .gallery .rope { display: none; }
-.gallery .art { --h: 74% !important; }
-.gallery .art figcaption { left: 50%; translate: -50% 0; }
-@media (max-width: 860px) {
-  .gallery .room { height: clamp(420px, 120vw, 640px); }
+/* ---------- MIXED MEDIA on phones: a shallow, open room that is all about the work ---------- */
+@media (max-width: 760px) {
+  .gallery .ph { position: relative; padding-bottom: 10px; }
+  .gallery .room { --d: calc(var(--p) * 0.35); height: clamp(420px, 120vw, 640px); }
   .gallery .wall--back { inset: 13%; }
+  .gallery .track, .gallery .bench, .gallery .floor-tape, .gallery .door, .gallery .outlet,
+  .gallery .plaque, .gallery .exit-sign, .gallery .wall-label, .gallery .rope { display: none; }
   .gallery .art { --h: 70% !important; }
+  .gallery .art figcaption { left: 50%; translate: -50% 0; }
 }
 .cor__close:focus { outline: none; }
 .cor__close:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
 /* phones: the rail just shows where you are (swipe to walk), so taps reach the prints under it */
 @media (max-width: 760px) { .cor__rail, .cor__rail * { pointer-events: none; } }
+
+/* the folder behind the about papers: square top-right corner so the tab joins it cleanly */
+.kraft { border-top-right-radius: 0; }
+
+/* round close buttons stay round on iOS */
+.cor__close { padding: 0; display: grid; place-items: center; flex: none; aspect-ratio: 1; -webkit-appearance: none; appearance: none; }
+.cor__close:focus-visible { box-shadow: none; outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* work viewer on phones: never wider than the screen */
+@media (max-width: 860px) {
+  .viewer { grid-template-columns: minmax(0, 1fr); }
+  .viewer__top { gap: 10px; }
+  #vCount { flex: 1 1 0; }
+  .viewer__top button { flex: none; }
+  .viewer__info h2 { overflow-wrap: anywhere; }
+}
+
+/* coins: Safari/iOS draw the stacked 3D coin edges as grey ghosts, so they get flat coins */
+.flat3d .coin { transform: rotateZ(var(--rz)); transform-style: flat; }
+.flat3d .coin__side { display: none; }
+.flat3d .coin__face { box-shadow: inset -.8cqw -1.2cqw 1.8cqw rgba(0,0,0,.18), 0 1.2cqw 2.2cqw rgba(0,0,0,.3); }
+
+/* corridor on phones: a walk bar at the bottom instead of the side rail */
+.cor__walk { display: none; }
+@media (max-width: 760px) {
+  .cor__rail { display: none; }
+  .cor__walk {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(rgba(251,250,247,0), rgba(251,250,247,.92) 35%);
+  }
+  .cor.is-detail .cor__walk { opacity: 0; pointer-events: none; }
+  .cor__walk button {
+    flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    border: 1.5px solid var(--ink); background: #fff; color: var(--ink);
+    display: grid; place-items: center; -webkit-appearance: none; appearance: none;
+  }
+  .cor__walk input { flex: 1; min-width: 0; accent-color: var(--ink); height: 28px; }
+  .cor__now { bottom: 84px; }
+}
+/* close buttons: no square focus box from older Safari; a round ring only for keyboard users */
+#vClose:focus, #vDocClose:focus, #tvClose:focus, #sheetClose:focus, #mailClose:focus, .cor__close:focus { outline: none; }
+#vClose:focus-visible, #vDocClose:focus-visible, #tvClose:focus-visible, #mailClose:focus-visible { box-shadow: 0 0 0 2px currentColor; }
