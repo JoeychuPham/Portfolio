@@ -761,7 +761,7 @@
         PERS = VH * 1.2;               // a longer lens: lines slope less
         W = VW * 0.95;                 // a wider hall, and you stand right over by the right wall,
         CAMX = W * 0.88;               // so the left wall is far enough away to see the prints face-on
-        P = Math.min(H * 1.1, VW * 1.5);    // bigger prints on phones
+        P = Math.min(H * 1.3, VW * 1.8);    // bigger prints on phones
         S = P * 1.18;
         BASE = P * 0.42;
         YAW = -66;                     // turned to face the left wall: its lines run nearly level
@@ -998,7 +998,7 @@
         const dir = Math.sign(fr - fl);
         const py = YC + h + fw + P * 0.06;
         const p0 = proj(xw, py, fl), p1 = proj(xw, py, fl + dir * lw * kw), p3 = proj(xw, py + lh * kw, fl);
-        if (p0 && p1 && p3) {
+        if (p0 && p1 && p3 && !NARROW) {          // phones show the title big below instead
           ctx.save();
           ctx.setTransform(DPR * (p1[0] - p0[0]) / lw, DPR * (p1[1] - p0[1]) / lw, DPR * (p3[0] - p0[0]) / lh, DPR * (p3[1] - p0[1]) / lh, DPR * p0[0], DPR * p0[1]);
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, lw, lh);
