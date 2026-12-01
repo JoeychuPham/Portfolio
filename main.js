@@ -65,7 +65,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
 
   const ytFrame = (id) =>
-    `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0" title="YouTube video player"
+    `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&enablejsapi=1" title="YouTube video player"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 
@@ -233,7 +233,14 @@
         lastItem = s.item;
         const own = slides.map((x, i) => ({ x, i })).filter(({ x }) => x.item === s.item);
         infoEl.innerHTML = (s.item.querySelector('.info') || {}).innerHTML || `<h2>${s.item.dataset.title || ''}</h2>`;
-        if (own.length > 1) {
+        // a design document (PDF) replaces the slide thumbnails
+        const doc = s.item.dataset.doc;
+        if (doc) {
+          let links = infoEl.querySelector('.viewer__links');
+          if (!links) { infoEl.insertAdjacentHTML('beforeend', '<div class="viewer__links"></div>'); links = infoEl.querySelector('.viewer__links'); }
+          links.insertAdjacentHTML('afterbegin', '<button type="button" class="viewer__doc">Design doc <svg class="ico"><use href="#i-arrow"/></svg></button>');
+          links.querySelector('.viewer__doc').addEventListener('click', () => openDoc(s.item));
+        } else if (own.length > 1) {
           infoEl.insertAdjacentHTML('beforeend', `<h3>Slides</h3><div class="viewer__thumbs">${own.map(({ x, i }) => `<button data-at="${i}" aria-label="Slide">${x.yt ? '<img src="' + x.src + '" alt="">' : '<img src="' + x.src + '" alt="" loading="lazy">'}</button>`).join('')}</div>`);
           infoEl.querySelectorAll('[data-at]').forEach((b) => b.addEventListener('click', () => { at = +b.dataset.at; render(); }));
         }
@@ -245,6 +252,28 @@
       $v('vPrev').hidden = !multi;
       $v('vNext').hidden = !multi;
     };
+
+    // design document opens in its own overlay on top; the demo video stays in the viewer underneath
+    const docEl = $v('vDoc');
+    const docOpen = () => docEl && docEl.classList.contains('is-open');
+    const closeDoc = () => {
+      docEl.classList.remove('is-open');
+      docEl.setAttribute('aria-hidden', 'true');
+      $v('vDocBody').innerHTML = '';
+      const btn = infoEl.querySelector('.viewer__doc');
+      if (btn) btn.focus();
+    };
+    const openDoc = (item) => {
+      if (!docEl) return;
+      stageEl.querySelectorAll('iframe').forEach((f) => f.contentWindow && f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'));
+      $v('vDocTitle').textContent = `${item.dataset.title || ''} · Design document`;
+      $v('vDocBody').innerHTML = `<iframe class="docview__frame" src="${item.dataset.doc}#view=FitH" title="Design document"></iframe>`;
+      $v('vDocOpen').href = item.dataset.doc;
+      docEl.classList.add('is-open');
+      docEl.setAttribute('aria-hidden', 'false');
+      $v('vDocClose').focus();
+    };
+    if (docEl) $v('vDocClose').addEventListener('click', closeDoc);
 
     const step = (d) => { at = (at + d + slides.length) % slides.length; render(); };
     const close = () => {
@@ -259,6 +288,7 @@
     $v('vClose').addEventListener('click', close);
     document.addEventListener('keydown', (e) => {
       if (!viewerEl.classList.contains('is-open')) return;
+      if (docOpen()) { if (e.key === 'Escape') { closeDoc(); e.stopImmediatePropagation(); } return; }
       if (e.key === 'Escape') { close(); e.stopImmediatePropagation(); }
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'ArrowRight') step(1);
@@ -335,9 +365,8 @@
         c.setAttribute('aria-label', (o === 0 ? 'Play ' : 'Show ') + c.dataset.title);
       });
       const a = discs[index];
-      const stills = (a.dataset.slides || '').split('|').filter(Boolean).length;
       $d('discTitle').textContent = a.dataset.title;
-      $d('discMeta').innerHTML = `<div><dt>Type</dt><dd>${a.dataset.type}</dd></div><div><dt>Year</dt><dd>${a.dataset.year}</dd></div><div><dt>Inside</dt><dd>Film${stills ? ' + ' + stills + ' stills' : ''}</dd></div>`;
+      $d('discMeta').innerHTML = `<div><dt>Type</dt><dd>${a.dataset.type}</dd></div><div><dt>Year</dt><dd>${a.dataset.year}</dd></div>`;
       $d('discLine').textContent = a.dataset.line || '';
       $d('discCount').textContent = `${String(index + 1).padStart(2, '0')} / ${String(discs.length).padStart(2, '0')}`;
     };
@@ -352,7 +381,8 @@
     const startFilm = () => {
       const a = discs[index];
       tvScreen.classList.add('is-tuning');
-      tvScreen.innerHTML = card(a) + ytFrame(a.dataset.yt);
+      tvScreen.innerHTML = card(a) + (a.dataset.yt ? ytFrame(a.dataset.yt)
+        : `<video src="${a.dataset.video}" poster="${a.dataset.poster || ''}" controls autoplay playsinline></video>`);
       clearTimeout(tune);
       tune = setTimeout(() => tvScreen.classList.remove('is-tuning'), 650);
     };
@@ -371,6 +401,8 @@
       $d('tvMeta').innerHTML = $d('discMeta').innerHTML;
       $d('tvText').innerHTML = [...a.querySelectorAll('.info p:not(.meta)')].map((p) => p.outerHTML).join('');
       const stills = (a.dataset.slides || '').split('|').filter(Boolean);
+      $d('tvDoc').hidden = !a.dataset.doc;
+      $d('tvStillsHead').hidden = !stills.length;
       $d('tvThumbs').innerHTML = stills.map((src, i) => `<button type="button" data-i="${i}" aria-label="Still ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`).join('');
       $d('tvThumbs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
         pauseFilm();
@@ -385,7 +417,7 @@
       if (!playing()) {
         discsEl.classList.add('is-playing');
         tv.setAttribute('aria-hidden', 'false');
-        $d('tvEject').focus({ preventScroll: true });
+        $d('tvClose').focus({ preventScroll: true });
       }
       // line the TV up just under the (sticky) nav
       const nav = document.querySelector('.nav');
@@ -399,7 +431,37 @@
       tvScreen.innerHTML = '';   // stops the film
       if (refocus) discs[index].focus({ preventScroll: true });
     };
-    $d('tvEject').addEventListener('click', () => eject());
+    $d('tvClose').addEventListener('click', () => eject());
+
+    // design document: the PDF opens over the page
+    const docView = $d('docView');
+    const closeDoc = () => {
+      docView.classList.remove('is-open');
+      docView.setAttribute('aria-hidden', 'true');
+      $d('docBody').innerHTML = '';
+      document.body.classList.remove('is-viewing');
+      $d('tvDoc').focus({ preventScroll: true });
+    };
+    $d('tvDoc').addEventListener('click', () => {
+      const a = discs[index];
+      pauseFilm();
+      $d('docTitle').textContent = a.dataset.title + ' · Design document';
+      // a PDF or a link (Canva / Google Slides embed) shows in a frame; "a.jpg|b.jpg|..." shows as a scroll of slides
+      const doc = a.dataset.doc;
+      const pages = doc.split('|').filter(Boolean);
+      const isImg = /.(jpe?g|png|webp|gif|avif)$/i.test(pages[0]);
+      $d('docBody').innerHTML = isImg
+        ? `<div class="docview__pages">${pages.map((src, i) => `<img src="${src}" alt="Page ${i + 1}" loading="lazy">`).join('')}</div>`
+        : `<iframe class="docview__frame" src="${/.pdf$/i.test(doc) ? doc + '#view=FitH' : doc}" title="Design document" allowfullscreen></iframe>`;
+      $d('docOpen').href = pages[0];
+      $d('docOpen').hidden = isImg;
+      docView.classList.add('is-open');
+      docView.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-viewing');
+      $d('docClose').focus();
+    });
+    $d('docClose').addEventListener('click', closeDoc);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && docView.classList.contains('is-open')) closeDoc(); });
     $d('tvPrev').addEventListener('click', () => { go(index - 1); playOnTv(); });
     $d('tvNext').addEventListener('click', () => { go(index + 1); playOnTv(); });
 
@@ -450,7 +512,8 @@
     const cap = fan.parentElement.querySelector('.fan__cap');
     const n = cards.length;
     const touch = window.matchMedia('(hover: none)').matches;
-    let active = -1;
+    let active = 0;
+    let hovering = false;
 
     cards.forEach((p, i) => {
       const img = p.querySelector('img');
@@ -459,28 +522,40 @@
       p.classList.add('has-img');
     });
 
-    // every card rests angled and tucked under the one on its left;
-    // the active card turns flat and its neighbours slide out of the way
-    const layout = () => {
+    // cards sit in a near-flat row, each tucked a little under the one on its left.
+    // The active card (the hovered one, or else the one nearest the middle of the row)
+    // turns to face you and its neighbours slide out of the way.
+    let geo = {};
+    const measure = () => {
       const W = cards[0].offsetWidth;
-      const step = W * 0.36;                 // how much of each card peeks out
-      const gap = W * 0.12;
-      const openR = W + gap - step;          // room made on the right of the active card
-      const openL = W * 0.32;                // ...and on its left
       const pad = parseFloat(getComputedStyle(fan).paddingLeft) || 0;
+      const step = W * 0.5;                  // how much of each resting card shows
+      const gap = W * 0.1;
+      const openR = W + gap - step;          // room made on the right of the active card
+      const openL = W * 0.18;                // ...and on its left
+      // side room so the first and last card can reach the middle
+      const lead = Math.max(0, fan.clientWidth / 2 - pad - W / 2);
+      geo = { W, pad, step, openR, openL, lead };
+    };
+    const centreIndex = () => {
+      const { W, pad, step, openL, lead } = geo;
+      const c = fan.scrollLeft + fan.clientWidth / 2 - pad;
+      return Math.min(n - 1, Math.max(0, Math.round((c - lead - openL - W / 2) / step)));
+    };
+    const layout = () => {
+      measure();
+      const { W, pad, step, openR, openL, lead } = geo;
       cards.forEach((p, i) => {
-        let x = i * step + openL;
-        let rot = 42, z = n - i, lift = 0, s = 1;
-        if (active >= 0) {
-          if (i > active) x += openR;
-          if (i < active) x -= openL;
-          if (i === active) { rot = 0; z = n + 5; lift = -14; s = 1.04; }
-        }
+        let x = lead + i * step + openL;
+        let rot = 16, z = n - i, lift = 0, s = 1;
+        if (i > active) x += openR;
+        if (i < active) x -= openL;
+        if (i === active) { rot = 0; z = n + 5; lift = -14; s = 1.04; }
         p.style.transform = `translate3d(${x}px, ${lift}px, 0) perspective(1400px) rotateY(${rot}deg) scale(${s})`;
         p.style.zIndex = z;
         p.classList.toggle('is-active', i === active);
       });
-      track.style.width = `${(n - 1) * step + openL * 2 + openR + W + pad}px`;
+      track.style.width = `${lead * 2 + (n - 1) * step + openL * 2 + openR + W + pad}px`;
       if (cap) {
         const p = cards[active];
         cap.classList.toggle('is-on', !!p);
@@ -489,10 +564,18 @@
     };
     const setActive = (i) => { if (i === active) return; active = i; layout(); };
 
+    // while scrolling / dragging, the card nearest the middle opens out
+    let raf = 0;
+    fan.addEventListener('scroll', () => {
+      if (hovering || raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; if (!hovering) setActive(centreIndex()); });
+    }, { passive: true });
+
     // drag the row sideways (touch scrolls natively)
     let downX = null, startScroll = 0, moved = 0;
     fan.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse') return;
+      hovering = false;
       downX = e.clientX; startScroll = fan.scrollLeft; moved = 0; fan.classList.add('is-grabbing');
     });
     window.addEventListener('pointermove', (e) => {
@@ -504,7 +587,7 @@
     fan.addEventListener('dragstart', (e) => e.preventDefault());
 
     cards.forEach((p, i) => {
-      p.addEventListener('mouseenter', () => { if (downX === null) setActive(i); });
+      p.addEventListener('mouseenter', () => { if (downX === null) { hovering = true; setActive(i); } });
       p.addEventListener('focus', () => setActive(i));
       p.addEventListener('click', () => {
         if (moved > 6) { moved = 0; return; }
@@ -514,11 +597,50 @@
       });
       p.addEventListener('keydown', (e) => { if (e.key === 'Enter') openViewer(p, p); });
     });
-    track.addEventListener('mouseleave', () => setActive(-1));
-    window.addEventListener('resize', layout);
+    track.addEventListener('mouseleave', () => { hovering = false; setActive(centreIndex()); });
+    window.addEventListener('resize', () => { layout(); if (!hovering) setActive(centreIndex()); });
     layout();
     requestAnimationFrame(() => fan.classList.add('is-ready'));
   });
+
+  // ILLUSTRATION projects: a folder; hover peeks a few pieces out,
+  // click lays every piece of the album out full; click a piece to see it big
+  const sheet = document.getElementById('albumSheet');
+  if (sheet) {
+    const grid = document.getElementById('sheetGrid');
+    let opener = null;
+    const closeSheet = () => {
+      sheet.classList.remove('is-open');
+      sheet.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-sheet');
+      if (opener) opener.focus();
+    };
+    const openSheet = (btn) => {
+      const items = [...btn.parentElement.querySelectorAll('.album__items [data-group]')];
+      opener = btn;
+      document.getElementById('sheetTitle').textContent = btn.dataset.title || '';
+      document.getElementById('sheetCount').textContent = `${String(items.length).padStart(2, '0')} pieces`;
+      grid.innerHTML = '';
+      items.forEach((item, i) => {
+        const b = document.createElement('button');
+        b.className = 'sheet__item';
+        b.style.setProperty('--i', i);
+        b.setAttribute('aria-label', `Open ${item.dataset.title}`);
+        b.innerHTML = `<img src="${item.dataset.slides.split('|')[0]}" alt="${item.dataset.title}"><span>${item.dataset.title}</span>`;
+        b.addEventListener('click', () => openViewer(item, b));
+        grid.appendChild(b);
+      });
+      sheet.scrollTop = 0;
+      sheet.classList.add('is-open');
+      sheet.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-sheet');
+      document.getElementById('sheetClose').focus();
+    };
+    document.getElementById('sheetClose').addEventListener('click', closeSheet);
+    // the viewer's own Escape handler runs first and stops this one while it is open
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('is-open')) closeSheet(); });
+    document.querySelectorAll('[data-album]').forEach((btn) => btn.addEventListener('click', () => openSheet(btn)));
+  }
 
   // =========================================================
   // ABOUT: a bag of pixel coins — they pour in when you scroll here,
@@ -648,54 +770,102 @@
   }
 
   // =========================================================
-  // INTERACTIVE: screens on a rotating drum
+  // INTERACTIVE: a stack of screens with a project timeline
   // =========================================================
   const drum = document.getElementById('drum');
   if (drum) {
     const ring = document.getElementById('drumRing');
     const cards = [...ring.querySelectorAll('.drum__card')];
     const n = cards.length;
-    const angle = 360 / n;
-    let pos = 0;          // which card faces us (can be fractional while dragging)
-    let radius = 0;
+    let pos = 0;          // which card is in front (fractional while dragging)
+    let cardH = 0;
+    let cardW = 0;
+    const lastRel = cards.map(() => 0);
 
-    const place = () => {
-      const h = cards[0].offsetHeight;
-      radius = Math.round(h / 2 / Math.tan(Math.PI / n)) + 24;
-      cards.forEach((c, i) => { c.style.transform = `rotateX(${-i * angle}deg) translateZ(${radius}px)`; });
-      update();
-    };
+    // the project list on the right works like a timeline: one entry per project
+    const list = document.getElementById('tlList');
+    const items = [...new Set(cards.map((c) => c.dataset.item))];
+    if (list) {
+      list.innerHTML = items.map((id) => {
+        const c = cards.find((x) => x.dataset.item === id);
+        return `<li><button type="button" data-go="${id}">${c.querySelector('.drum__bar b').textContent}</button></li>`;
+      }).join('');
+    }
+
+    // a stack of screens: the front one is full size, the others peek out above and below,
+    // each a little narrower and further back, all lined up on the left edge
     const update = () => {
-      ring.style.transform = `translateZ(${-radius}px) rotateX(${pos * angle}deg)`;
+      const peek = cardH * 0.13;
       cards.forEach((c, i) => {
         let rel = ((i - pos) % n + n) % n;
         if (rel > n / 2) rel -= n;
-        const a = Math.abs(rel * angle);
-        c.style.opacity = a > 100 ? 0 : (1 - a / 140).toFixed(2);
+        // a card wrapping from one end of the stack to the other jumps instead of sliding through
+        if (Math.abs(rel - lastRel[i]) > n / 2) {
+          c.style.transition = 'none';
+          requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = ''; }));
+        }
+        lastRel[i] = rel;
+        const a = Math.abs(rel);
+        const sign = Math.sign(rel);
+        const near = Math.min(a, 1);
+        const y = sign * (near * (cardH * 0.5 + peek * 0.5) + Math.max(0, a - 1) * peek);
+        const scale = 1 - Math.min(a, 4) * 0.07;
+        // a gentle curve: cards further from the front drift left and tilt away from the middle
+        const x = -(Math.min(a, 4) ** 2) * cardW * 0.012;
+        c.style.transform = `translate(${x}px, ${y}px) rotate(${rel * 2.5}deg) scale(${scale})`;
+        c.style.zIndex = 100 - Math.round(a * 10);
+        c.style.opacity = a > 3.6 ? 0 : 1;
+        c.style.setProperty('--dim', Math.min(a, 1) * 0.45 + Math.max(0, a - 1) * 0.08);
+        c.style.pointerEvents = a > 3.6 ? 'none' : '';
         c.classList.toggle('is-front', Math.round(rel) === 0);
         c.tabIndex = Math.round(rel) === 0 ? 0 : -1;
       });
+      const front = cards[((Math.round(pos) % n) + n) % n];
+      if (list) list.querySelectorAll('[data-go]').forEach((b) => b.classList.toggle('is-on', b.dataset.go === front.dataset.item));
     };
+    const place = () => { cardH = cards[0].offsetHeight; cardW = cards[0].offsetWidth; update(); };
     const snap = (p) => { ring.classList.remove('is-live'); pos = Math.round(p); update(); };
+
+    // jump to the nearest screen of the chosen project
+    if (list) list.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (!b) return;
+      let best = null;
+      cards.forEach((c, i) => {
+        if (c.dataset.item !== b.dataset.go) return;
+        let rel = ((i - Math.round(pos)) % n + n) % n;
+        if (rel > n / 2) rel -= n;
+        if (best === null || Math.abs(rel) < Math.abs(best)) best = rel;
+      });
+      snap(Math.round(pos) + best);
+    });
 
     document.getElementById('drumUp').addEventListener('click', () => snap(pos - 1));
     document.getElementById('drumDown').addEventListener('click', () => snap(pos + 1));
     document.addEventListener('keydown', (e) => {
       if (document.body.classList.contains('is-viewing')) return;
-      if (e.key === 'ArrowUp') { e.preventDefault(); snap(pos - 1); }
-      if (e.key === 'ArrowDown') { e.preventDefault(); snap(pos + 1); }
+      if (e.target.closest && e.target.closest('input, textarea')) return;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); snap(pos - 1); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); snap(pos + 1); }
     });
 
-    // mouse wheel turns the drum one screen at a time
+    // mouse wheel flips one screen at a time, only while the pointer is over the front screen;
+    // elsewhere the page scrolls as usual
     let wheelLock = 0;
+    const overScreens = (e) => {
+      const r = (cards.find((c) => c.classList.contains('is-front')) || cards[0]).getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
     drum.addEventListener('wheel', (e) => {
+      if (!overScreens(e)) return;
       e.preventDefault();
-      if (Date.now() - wheelLock < 420) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d || Date.now() - wheelLock < 420) return;
       wheelLock = Date.now();
-      snap(pos + Math.sign(e.deltaY));
+      snap(pos + Math.sign(d));
     }, { passive: false });
 
-    // drag / swipe vertically
+    // drag / swipe up and down
     let sy = null;
     let p0 = 0;
     let moved = false;
@@ -708,7 +878,7 @@
       if (sy === null) return;
       const dy = e.clientY - sy;
       if (Math.abs(dy) > 6) moved = true;
-      pos = p0 - dy / (cards[0].offsetHeight * 0.9);
+      pos = p0 - dy / (cardH * 0.6);
       update();
     });
     window.addEventListener('pointerup', () => {

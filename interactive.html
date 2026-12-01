@@ -26,51 +26,62 @@
 
   <main>
     <section class="drum-page">
-    <header class="ph">
-      <div>
-        <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 03</p>
-        <h1 class="page-title">interactive</h1>
-      </div>
-      <p class="ph__hint">Scroll or drag to turn · click a screen for the project</p>
-    </header>
+    <div class="tl">
       <div class="drum" id="drum"><div class="drum__ring" id="drumRing">
           <article class="drum__card" data-item="choke" tabindex="0" role="button" aria-label="Open Save a choking person">
             <div class="drum__bar"><b>Save a choking person</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
-            <div class="drum__img"><img src="asset/lay down.svg" alt="" loading="lazy"><img src="asset/chest.svg" alt="" loading="lazy"></div>
+            <div class="drum__img" style="--bg: #fffad7"><img src="asset/choke-cover.png" alt="How to save a choking person cover" width="5984" height="4261" loading="lazy"></div>
           </article>
           <article class="drum__card" data-item="welcome" tabindex="0" role="button" aria-label="Open Welcome back">
             <div class="drum__bar"><b>Welcome back</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
-            <div class="drum__img"><img src="asset/hallway.png" alt="" loading="lazy"><img src="asset/eye.png" alt="" loading="lazy"></div>
+            <div class="drum__img" style="--bg: #005ed1"><img src="asset/welcome-cover.png" alt="Welcome back cover" width="1770" height="1080" loading="lazy"></div>
+          </article>
+          <article class="drum__card" data-item="scared" tabindex="0" role="button" aria-label="Open Are you scared of death">
+            <div class="drum__bar"><b>Are you scared of death</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
+            <div class="drum__img" style="--bg: #101010"><img src="asset/scared-cover.png" alt="Are you scared of death cover" width="2560" height="1600" loading="lazy"></div>
+          </article>
+          <article class="drum__card" data-item="tpkb" tabindex="0" role="button" aria-label="Open Tầm Phương Kỳ Bội">
+            <div class="drum__bar"><b>Tầm Phương Kỳ Bội</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
+            <div class="drum__img" style="--bg: #8d0204"><img src="asset/tpkb-cover.png" alt="Tầm Phương Kỳ Bội cover" loading="lazy"></div>
           </article>
           <article class="drum__card" data-item="choke" tabindex="0" role="button" aria-label="Open Save a choking person">
             <div class="drum__bar"><b>Save a choking person</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
-            <div class="drum__img"><img src="asset/ho hap fbf 6.svg" alt="" loading="lazy"><img src="asset/lay down.svg" alt="" loading="lazy"></div>
+            <div class="drum__img" style="--bg: #fffad7"><img src="asset/choke-cover.png" alt="How to save a choking person cover" width="5984" height="4261" loading="lazy"></div>
           </article>
           <article class="drum__card" data-item="welcome" tabindex="0" role="button" aria-label="Open Welcome back">
             <div class="drum__bar"><b>Welcome back</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
-            <div class="drum__img"><img src="asset/tree.png" alt="" loading="lazy"><img src="asset/hallway.png" alt="" loading="lazy"></div>
+            <div class="drum__img" style="--bg: #005ed1"><img src="asset/welcome-cover.png" alt="Welcome back cover" width="1770" height="1080" loading="lazy"></div>
           </article>
-          <article class="drum__card" data-item="choke" tabindex="0" role="button" aria-label="Open Save a choking person">
-            <div class="drum__bar"><b>Save a choking person</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
-            <div class="drum__img"><img src="asset/chest.svg" alt="" loading="lazy"><img src="asset/ho hap fbf 6.svg" alt="" loading="lazy"></div>
+          <article class="drum__card" data-item="scared" tabindex="0" role="button" aria-label="Open Are you scared of death">
+            <div class="drum__bar"><b>Are you scared of death</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
+            <div class="drum__img" style="--bg: #101010"><img src="asset/scared-cover.png" alt="Are you scared of death cover" width="2560" height="1600" loading="lazy"></div>
           </article>
-          <article class="drum__card" data-item="welcome" tabindex="0" role="button" aria-label="Open Welcome back">
-            <div class="drum__bar"><b>Welcome back</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
-            <div class="drum__img"><img src="asset/eye.png" alt="" loading="lazy"><img src="asset/tree.png" alt="" loading="lazy"></div>
+          <article class="drum__card" data-item="tpkb" tabindex="0" role="button" aria-label="Open Tầm Phương Kỳ Bội">
+            <div class="drum__bar"><b>Tầm Phương Kỳ Bội</b><span><u>demo</u><u>prototype</u><u>info</u></span></div>
+            <div class="drum__img" style="--bg: #8d0204"><img src="asset/tpkb-cover.png" alt="Tầm Phương Kỳ Bội cover" loading="lazy"></div>
           </article>
       </div></div>
-      <div class="drum-nav">
-        <button id="drumUp" aria-label="Previous"><svg class="ico" style="rotate: 90deg"><use href="#i-left"/></svg></button>
-        <span>2 projects · DMS2</span>
-        <button id="drumDown" aria-label="Next"><svg class="ico" style="rotate: 90deg"><use href="#i-right"/></svg></button>
-      </div>
+      <aside class="tl-side">
+        <header class="tl-head">
+          <p class="crumbs"><a href="index.html">Home</a> / <a href="work.html">Work</a> / 03</p>
+          <h1 class="page-title">interactive</h1>
+          <p class="ph__hint">Scroll over the screen or drag to flip · click the screen for the project</p>
+        </header>
+        <ol class="tl-list" id="tlList" aria-label="Projects"></ol>
+        <div class="drum-nav">
+          <button id="drumUp" aria-label="Previous"><svg class="ico" style="rotate: 90deg"><use href="#i-left"/></svg></button>
+          <span>4 projects</span>
+          <button id="drumDown" aria-label="Next"><svg class="ico" style="rotate: 90deg"><use href="#i-right"/></svg></button>
+        </div>
+      </aside>
+    </div>
 
       <!-- Project details shown in the viewer -->
       <div hidden>
-        <div id="choke" data-group="inter" data-title="How to save a choking person" data-yt="Jk9rJjwSaVE" data-play="Watch demo" data-slides="asset/lay down.svg|asset/ho hap fbf 6.svg|asset/chest.svg">
+        <div id="choke" data-group="inter" data-title="How to save a choking person" data-yt="Jk9rJjwSaVE" data-play="Watch demo" data-slides="asset/choke-cover.png|asset/lay down.svg|asset/ho hap fbf 6.svg|asset/chest.svg" data-doc="asset/choke-doc.pdf">
           <div class="info">
             <h2>How to save a choking person</h2>
-            <p class="meta">DMS2 · Interactive Media 1 · Infographic tutorial</p>
+            <p class="meta">Digital Media Studio 2 · GRAP2589 · Infographic tutorial</p>
             <h3>Abstract</h3>
             <p>Choking occurs when a foreign object obstructs the airway, potentially leading to unconsciousness within 3–5 minutes and, in severe cases, brain damage or death. Immediate first aid, commonly abdominal thrusts and back blows, is crucial, yet many people lack awareness of it, and the standard method is not always suitable for groups such as pregnant individuals or those with obesity.</p>
             <p>Our project develops an interactive infographic tutorial that raises awareness and gives step-by-step, adaptable guidelines for responding to choking emergencies.</p>
@@ -79,16 +90,39 @@
             <div class="viewer__links"><a target="_blank" rel="noopener" href="https://www.figma.com/proto/fZgR78rIU0ZOHi9miAwbvv/DMS2-FINAL?node-id=42-378&amp;p=f&amp;t=oC9SAZBXIg83VMd8-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=598%3A6437">Play prototype <svg class="ico"><use href="#i-arrow"/></svg></a></div>
           </div>
         </div>
-        <div id="welcome" data-group="inter" data-title="Welcome back" data-yt="d4F_s_hEzh4" data-play="Watch demo" data-slides="asset/eye.png|asset/hallway.png|asset/tree.png">
+        <div id="welcome" data-group="inter" data-title="Welcome back" data-yt="d4F_s_hEzh4" data-play="Watch demo" data-slides="asset/welcome-cover.png|asset/eye.png|asset/hallway.png|asset/tree.png" data-doc="asset/welcome-back-journal.pdf">
           <div class="info">
             <h2>Welcome back</h2>
-            <p class="meta">DMS2 · Interactive Media 1 · Web experience</p>
+            <p class="meta">Interactive Media 1 · Web experience</p>
             <h3>Abstract</h3>
             <p>In this project, I want to express a feeling I have recently had: the feeling of <em>emptiness</em>. Time runs funny; sometimes it feels like it has stopped, sometimes it moves too fast. At some point the world no longer feels real — it feels like a dream, everything repeating, something slightly off.</p>
             <p>From that feeling, the concept of “liminal space” represents it best: repeated emptiness, too perfect to be real — a memory, an old website, a loading bar that never reaches 100%, a sudden silence.</p>
             <h3>Concept</h3>
             <p>A liminal space, literally meaning “threshold” (from the Latin <em>limen</em>), is the space in between: the hallway between rooms, the pause between breaths, the moment after something ends but before you understand what begins.</p>
             <div class="viewer__links"><a target="_blank" rel="noopener" href="https://s3891976-ux.github.io/assignment-1/">Begin interaction <svg class="ico"><use href="#i-arrow"/></svg></a></div>
+          </div>
+        </div>
+        <div id="scared" data-group="inter" data-title="Are you scared of death" data-yt="xw-Tbi2YDhs" data-play="Watch demo" data-slides="asset/scared-cover.png" data-doc="asset/scared-doc.pdf">
+          <div class="info">
+            <h2>Are you scared of death</h2>
+            <p class="meta">Interactive Media 1 · Code-based artwork · p5.js</p>
+            <h3>Project brief</h3>
+            <p>An experimental, code-based artwork built with HTML, CSS, JavaScript and a p5.js canvas. The experience unfolds across three stages with multiple possible endings, guided by one keyword: <em>extraction</em>.</p>
+            <p>Players are invited to question the assumption that immortality is inherently desirable, and to reconsider death as a meaningful boundary rather than a purely negative force.</p>
+            <h3>Concept</h3>
+            <p>A hypothetical world in which humans lose the ability to die. At first immortality feels like freedom; over time, endless existence changes how people experience time, relationships and emotion. As loved ones age and die while the self remains, loss accumulates without closure and loneliness becomes permanent.</p>
+            <div class="viewer__links"><a target="_blank" rel="noopener" href="https://www.figma.com/proto/oy97zIvdBAKafJ03eIRIFJ/Untitled?node-id=1-3&amp;t=BuWp6VfCAnKWffNf-1&amp;scaling=contain&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=1%3A3">Play prototype <svg class="ico"><use href="#i-arrow"/></svg></a></div>
+          </div>
+        </div>
+        <div id="tpkb" data-group="inter" data-title="Tầm Phương Kỳ Bội" data-yt="3KFX3GT55f0" data-play="Watch demo" data-slides="asset/tpkb-cover.png" data-doc="asset/tpkb-doc.pdf">
+          <div class="info">
+            <h2>Tầm Phương Kỳ Bội</h2>
+            <p class="meta">Digital Media Studio 2 · GRAP2589 · Festival website · Group 6</p>
+            <h3>Abstract</h3>
+            <p>As Vietnam’s traditional art forms regain recognition, Hát Bội deserves a special place in the spotlight. This centuries-old theatre, with its striking aesthetics, elaborate costumes and expressive movements, tells stories rich with history and meaning. To honour this heritage, we created a website for a Hát Bội music festival that brings its beauty and spirit to a wider audience.</p>
+            <h3>Design goal</h3>
+            <p>A site that captivates not only through striking visuals but through the stories behind them: the elegance of the movements and the depth of the philosophy. Aimed at 18 to 24 year olds, with a geometric art style built from masks, dragons and phoenixes, and two featured plays: <em>Ngọn đèn Khương Linh Tá</em> and <em>Hồ Nguyệt Cô hoá cáo</em>.</p>
+            <div class="viewer__links"><a target="_blank" rel="noopener" href="https://www.figma.com/proto/UIOIlTOlC8wweEF2hmU1EQ/DMS-2-A3?node-id=1-1278&amp;p=f&amp;t=Bz5mvUspVS2VQUNV-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=1%3A1278">Experience the website <svg class="ico"><use href="#i-arrow"/></svg></a></div>
           </div>
         </div>
       </div>
@@ -119,6 +153,10 @@
   <aside class="viewer__info" id="vInfo"></aside>
   <button class="viewer__arrow viewer__arrow--prev" id="vPrev" aria-label="Previous"><svg class="ico"><use href="#i-left"/></svg></button>
   <button class="viewer__arrow viewer__arrow--next" id="vNext" aria-label="Next"><svg class="ico"><use href="#i-right"/></svg></button>
+</div>
+<div class="docview" id="vDoc" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Design document">
+  <div class="docview__top"><span id="vDocTitle">Design document</span><span><a id="vDocOpen" href="#" target="_blank" rel="noopener">Open in new tab ↗</a><button id="vDocClose">Close ×</button></span></div>
+  <div class="docview__body" id="vDocBody"></div>
 </div>
 <script src="main.js"></script>
 </body>

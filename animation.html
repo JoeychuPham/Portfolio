@@ -34,7 +34,7 @@
         <p class="discs__play">Click the front disc to play it on the TV ▶</p>
       </div>
       <div class="discs__track" id="discTrack">
-        <article class="disc" id="yokai" data-item="yokai" data-group="anim" data-title="Yokai Delusion" data-type="2D animation" data-year="2024" data-line="A curious Tanuki, a field of strange mushrooms and a very convincing hallucination." data-yt="dwHynVpW92g" data-accent="#ff4f7a" data-slides="asset/yokai10.jpg|asset/yokai1.png|asset/yokai2.png|asset/yokai3.png|asset/yokai4.png|asset/yokai5.png|asset/yokai6.png|asset/yokai7.png|asset/yokai8.png|asset/yokai9.png" tabindex="0" role="button" aria-label="Play Yokai Delusion">
+        <article class="disc" id="yokai" data-item="yokai" data-group="anim" data-title="Yokai Delusion" data-type="2D animation" data-year="2024" data-line="A curious Tanuki, a field of strange mushrooms and a very convincing hallucination." data-yt="dwHynVpW92g" data-accent="#ff4f7a" data-doc="asset/yokai10.jpg|asset/yokai1.png|asset/yokai2.png|asset/yokai3.png|asset/yokai4.png|asset/yokai5.png|asset/yokai6.png|asset/yokai7.png|asset/yokai8.png|asset/yokai9.png" tabindex="0" role="button" aria-label="Play Yokai Delusion">
           <div class="disc__spin"><img src="asset/yokai10.jpg" alt="Yokai Delusion"><span class="disc__hole"></span></div>
           <span class="disc__shine"></span>
           <div class="info">
@@ -44,7 +44,7 @@
             <p>In reality, he is eating rocks, swimming in a pile of leaves and drinking mud, until the toxin finally wears off.</p>
           </div>
         </article>
-        <article class="disc" id="lost" data-item="lost" data-group="anim" data-title="LOST" data-type="Digital video" data-year="2025" data-line="A bright, empty digital world that slowly turns into a nightmare." data-yt="1K6XDuYy0S0" data-accent="#6d7dff" data-slides="asset/lost.png|asset/lost1.png|asset/lost2.png|asset/lost3.png|asset/lost4.png|asset/lost5.png|asset/lost6.png" tabindex="0" role="button" aria-label="Play LOST">
+        <article class="disc" id="lost" data-item="lost" data-group="anim" data-title="LOST" data-type="Digital video" data-year="2025" data-line="A bright, empty digital world that slowly turns into a nightmare." data-yt="1K6XDuYy0S0" data-accent="#6d7dff" data-doc="asset/lost.png|asset/lost1.png|asset/lost2.png|asset/lost3.png|asset/lost4.png|asset/lost5.png|asset/lost6.png" tabindex="0" role="button" aria-label="Play LOST">
           <div class="disc__spin"><img src="asset/lost.png" alt="LOST"><span class="disc__hole"></span></div>
           <span class="disc__shine"></span>
           <div class="info">
@@ -53,10 +53,25 @@
             <p>A Digital Media project exploring a bright yet empty digital world that slowly transforms into a nightmare, reflecting the feeling of being chased, trapped, and losing oneself with no clear way out.</p>
           </div>
         </article>
+        <!-- MONDAZE: data-video = local film file (or use data-yt="YOUTUBE_ID" instead).
+             data-doc = the design document, any of:
+               a PDF            asset/mondaze/design-document.pdf
+               slide images     asset/mondaze/doc/01.jpg|asset/mondaze/doc/02.jpg|...
+               an embed link    https://www.canva.com/design/.../view?embed  (or a Google Slides /embed link) -->
+        <article class="disc" id="mondaze" data-item="mondaze" data-group="anim" data-title="MONDAZE" data-type="2D animation" data-year="2026" data-line="An office worker who keeps beating Monday, and keeps waking up on the same Sunday." data-yt="IS7nwHt-E90" data-poster="asset/mondaze/cover.png" data-doc="https://www.canva.com/design/DAHVSLpR54Y/JnhZvrsXMmMgbdUKmubgNw/view?embed" data-accent="#3d63ff" tabindex="0" role="button" aria-label="Play MONDAZE">
+          <div class="disc__spin"><img src="asset/mondaze/cover.png" alt="MONDAZE"><span class="disc__hole"></span></div>
+          <span class="disc__shine"></span>
+          <div class="info">
+            <h2>MONDAZE</h2>
+            <p class="meta">2D Animation · 2026 · Group project, RMIT</p>
+            <p>Satoshi, a tired office worker in Tokyo, is pulled through his TV every Sunday night into a game world where he fights the Monday Monster. Each win resets time to Sunday morning and adds another trophy to his room.</p>
+            <p>The endless Sunday slowly turns empty, until he stops fighting and lets Monday come. Monday is not the monster. Avoidance is.</p>
+          </div>
+        </article>
       </div>
       <div class="discs__nav">
         <button id="discPrev" aria-label="Previous film"><svg class="ico"><use href="#i-left"/></svg></button>
-        <span id="discCount">01 / 02</span>
+        <span id="discCount">01 / 03</span>
         <button id="discNext" aria-label="Next film"><svg class="ico"><use href="#i-right"/></svg></button>
       </div>
 
@@ -83,15 +98,15 @@
           </div>
         </div>
         <aside class="tv__info">
-          <p class="tv__now"><span class="tv__onair"></span>Now playing · <span id="tvCount">01 / 02</span></p>
+          <div class="tv__head"><p class="tv__now"><span class="tv__onair"></span>Now playing · <span id="tvCount">01 / 03</span></p><button class="tv__close" id="tvClose" aria-label="Close player">×</button></div>
           <h2 class="tv__title" id="tvTitle"></h2>
           <dl class="discs__meta tv__meta" id="tvMeta"></dl>
           <div class="tv__text" id="tvText"></div>
-          <h3 class="tv__h3">Stills <small>click to enlarge</small></h3>
+          <button class="tv__doc" id="tvDoc" type="button" hidden>Design document <svg class="ico"><use href="#i-arrow"/></svg></button>
+          <h3 class="tv__h3" id="tvStillsHead">Stills <small>click to enlarge</small></h3>
           <div class="tv__thumbs" id="tvThumbs"></div>
           <div class="tv__controls">
             <button id="tvPrev"><svg class="ico"><use href="#i-left"/></svg> Prev</button>
-            <button id="tvEject" class="is-main">Eject ⏏</button>
             <button id="tvNext">Next <svg class="ico"><use href="#i-right"/></svg></button>
           </div>
         </aside>
@@ -117,6 +132,10 @@
   </div>
 </div>
 
+<div class="docview" id="docView" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Design document">
+  <div class="docview__top"><span id="docTitle">Design document</span><span><a id="docOpen" href="#" target="_blank" rel="noopener">Open in new tab ↗</a><button id="docClose">Close ×</button></span></div>
+  <div class="docview__body" id="docBody"></div>
+</div>
 <div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Work viewer">
   <div class="viewer__top"><span id="vCount">01 / 01</span><button id="vClose">Close ×</button></div>
   <div class="viewer__stage" id="vStage"></div>
